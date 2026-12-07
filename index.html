@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rota Last-Mile</title>
+<meta name="claude:search" content="Aplicativo de roteirização de entregas last-mile em estilo Spoke ou Circuit. Lista de paradas agrupadas por rua, com tempo estimado e distância a partir da localização atual, filtros por peso e busca, marcação de concluídas e abertura no Google Maps. Funciona offline no navegador.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rota">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--tx:#14171f;--mu:#667085;--bd:#e4e7ec;--pr:#2563eb;--prt:#dbe7ff;--sx:#d97706;--sxb:#fff4e0;--hv:#dc2626;--hvb:#fde8e8;--ok:#16a34a;--bar:#fffffff0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#181c24;--tx:#eef0f4;--mu:#98a2b3;--bd:#2a303b;--pr:#6aa0ff;--prt:#1d2c4d;--sx:#fbbf24;--sxb:#3a2c0a;--hv:#f87171;--hvb:#3d1717;--ok:#4ade80;--bar:#0e1116f0}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#181c24;--tx:#eef0f4;--mu:#98a2b3;--bd:#2a303b;--pr:#6aa0ff;--prt:#1d2c4d;--sx:#fbbf24;--sxb:#3a2c0a;--hv:#f87171;--hvb:#3d1717;--ok:#4ade80;--bar:#0e1116f0}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:10px 12px;max-width:720px;margin:0 auto}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+h1{font-size:17px;margin:0;flex:1}
+button,select,input{font:inherit;color:var(--tx)}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.btn.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.btn.pri{background:var(--pr);color:#fff;border-color:var(--pr)}
+input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;min-width:0;color:var(--tx)}
+input[type=search]{flex:1}
+#info{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.4}
+.badge-rt{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:600;margin-left:4px;vertical-align:middle}
+.badge-rt.real{background:#dcfce7;color:#166534}
+.badge-rt.off{background:var(--sxb);color:var(--sx)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge-rt.real{background:#14532d;color:#86efac}}
+:root[data-theme="dark"] .badge-rt.real{background:#14532d;color:#86efac}
+main{max-width:720px;margin:0 auto;padding:10px 12px 40px;display:flex;flex-direction:column;gap:8px}
+.card{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--bd);border-radius:14px;padding:10px;cursor:pointer}
+.card.sxp{border-left-color:var(--sx);background:linear-gradient(90deg,var(--sxb),var(--card) 45%)}
+.card.heavy{box-shadow:inset 0 0 0 2px var(--hv)}
+.card.done{opacity:.5}.card.done .nm,.card.done .ad{text-decoration:line-through}
+.badge{min-width:54px;height:54px;border-radius:14px;background:var(--prt);color:var(--pr);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.sxp .badge{background:var(--sx);color:#1a1200}
+.mid{flex:1;min-width:0}
+.nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.ad{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.t{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+.t.sx{background:var(--sx);color:#1a1200;border-color:var(--sx);font-weight:700}
+.t.hv{background:var(--hv);color:#fff;border-color:var(--hv);font-weight:700}
+.t.ex{color:var(--pr);border-color:var(--pr)}
+.rt{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.min{font-size:18px;font-weight:800;color:var(--pr)}.km{font-size:12px;color:var(--mu)}
+.mini{display:flex;gap:6px}
+.mini button{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer}
+.mini button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.chk{width:34px!important;font-size:16px!important}
+.done .chk{background:var(--ok);color:#fff;border-color:var(--ok)}
+.origin{background:var(--prt);border-color:var(--pr)!important}
+#empty{text-align:center;color:var(--mu);padding:30px}
+#modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-height:90%;overflow:auto}
+textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+.sheet p{margin:0;font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="margin-top:0"><h1>Rota de entregas</h1><button class="btn" id="inst" hidden>Instalar</button><button class="btn pri" id="gps" title="Usar GPS do dispositivo">Usar GPS</button></div>
+  <div class="row">
+    <input type="text" id="origIn" style="flex:1" placeholder="Endereço de partida (ex.: Rua Coleirinha, 772 - Jardim Rosemary, Cotia)">
+    <button class="btn pri" id="origSet">Definir partida</button>
+  </div>
+  <div id="info"></div>
+  <div class="row">
+    <button class="btn on" id="sList">Ordem da lista</button>
+    <button class="btn" id="sTime">Menor tempo</button>
+    <button class="btn pri" id="add" style="margin-left:auto">+ Adicionar Romaneio</button>
+  </div>
+  <div class="row">
+    <input type="search" id="q" placeholder="Buscar parada, nº, nome ou rua">
+    <select id="w"><option value="all">Todos</option><option value="l">Leves até 5 kg</option><option value="m">Médios 5 a 10 kg</option><option value="h">Pesados +10 kg</option></select>
+  </div>
+</header>
+<main id="list"></main>
+
+<div id="modal"><div class="sheet">
+  <b>Adicionar Romaneio</b>
+  <p>Uma entrega por linha: Nome | Rua X, 123 - Bairro | 5,2 kg | EXP | AWB: CODIGO. O prefixo 1º | é opcional. Ruas repetidas recebem o mesmo número de parada.</p>
+  <label style="font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px">Cidade / UF padrão (usada no Google Maps quando o endereço não informar cidade)
+    <input type="text" id="mCity" placeholder="Ex.: São Paulo - SP (vazio = não adicionar)">
+  </label>
+  <textarea id="ta" placeholder="Maria Silva | Rua Tabapuã, 500 - Itaim Bibi | 3,2 kg | SXP | AWB: ABC123"></textarea>
+  <div class="row"><button class="btn pri" id="mAdd">Adicionar à lista</button><button class="btn" id="mRep">Substituir lista</button></div>
+  <div class="row"><button class="btn" id="mReset">Restaurar romaneio padrão</button><button class="btn" id="mClose" style="margin-left:auto">Fechar</button></div>
+  <p id="mMsg"></p>
+</div></div>
+
+<script>
+const ST={'Rua Jesuíno Arruda':[-23.5833,-46.6789],'Rua Tabapuã':[-23.5844,-46.6778],'Rua Lopes Neto':[-23.5881,-46.6831],'Rua Salvador Cardoso':[-23.5858,-46.6762],'Rua Joaquim Floriano':[-23.5866,-46.6745],'Rua Brasília':[-23.5892,-46.6749],'Rua Virgílio Várzea':[-23.5905,-46.6758],'Praça Dom Gastão Liberal Pinto':[-23.5912,-46.6765],'Rua Concetto Campolim':[-23.5924,-46.6741],'Rua Jerônimo da Veiga':[-23.5819,-46.6775],'Rua André Fernandes':[-23.5812,-46.6768],'Rua Manuel Guedes':[-23.5825,-46.6795],'Rua Clodomiro Amazonas':[-23.5918,-46.6725],'Avenida Horácio Lafer':[-23.5876,-46.6840],'Rua Viradouro':[-23.5869,-46.6815],'Rua Leopoldo Couto Magalhães Júnior':[-23.5861,-46.6802]};
+const BAI={'Itaim Bibi':[-23.5860,-46.6790],'Jardim Europa':[-23.5820,-46.6780],'Vila Nova Conceição':[-23.5920,-46.6735]};
+const DEF=`Rafael Pre | Rua Jesuíno Arruda, 681 - Itaim Bibi | 9.93 kg | EXP | AWB: TXAQ656901899tx
+Vivian Cec | Rua Jesuíno Arruda, 755 - Itaim Bibi | 5.26 kg | EXP | AWB: ZARA140183691tx
+LUCIA GIME | Rua Tabapuã, 479 - Itaim Bibi | 5.44 kg | EXP | AWB: TXAQ659984694tx
+RENNAN AMO | Rua Tabapuã, 665 - Itaim Bibi | 5.68 kg | EXP | AWB: TXAQ663294635tx
+FLAVIA SAN | Rua Tabapuã, 1026 - Itaim Bibi | 9.30 kg | EXP | AWB: TXAQ664851631tx
+MINI MERCA | Rua Tabapuã, 1029 - Itaim Bibi | 2.29 kg | EXP | AWB: TXAQ657491155tx
+Conferir Etiqueta (Sem endereço na folha) | Rua Tabapuã (Conferir nº) - Itaim Bibi | 4.93 kg | EXP | AWB: TXAQ659885230tx
+Tatiana Fi | Rua Lopes Neto, 303 - Itaim Bibi | 2.88 kg | EXP | AWB: TXAQ665443626tx
+EDUARDO NO | Rua Salvador Cardoso, 33 - Itaim Bibi | 7.76 kg | EXP | AWB: TXAQ662529635tx
+Maria Fern | Rua Salvador Cardoso, 176 - Itaim Bibi | 4.48 kg | EXP | AWB: ZARA121958805tx
+Junior Les | Rua Joaquim Floriano, 101 - Itaim Bibi | 3.52 kg | EXP | AWB: TXAQ662329218tx
+Renata Lop | Rua Joaquim Floriano, 133 - Itaim Bibi | 5.89 kg | EXP | AWB: TXAQ659971640tx
+ALEX NOT A | Rua Joaquim Floriano, 636 - Itaim Bibi | 26.55 kg | SXP | AWB: TXAQ655553626tx
+Auma Capit | Rua Joaquim Floriano, 820 - Itaim Bibi | 3.56 kg | EXP | AWB: TXAQ659420681tx
+GABRIEL ME | Rua Joaquim Floriano, 855 - Itaim Bibi | 7.14 kg | EXP | AWB: TXAQ660963695tx
+lisandra z | Rua Brasília, 99 - Itaim Bibi | 3.90 kg | EXP | AWB: TXAQ650974066tx
+RICARDO AN | Rua Brasília, 120 - Itaim Bibi | 4.18 kg | SXP | AWB: TXAQ662749530tx
+FREDERICO | Rua Brasília, 131 - Itaim Bibi | 5.87 kg | EXP | AWB: TXAQ665093803tx
+BEATRIZ OL | Rua Virgílio Várzea, 119 - Itaim Bibi | 11.05 kg | EXP | AWB: TXAQ662983691tx
+CHRISTINE | Praça Dom Gastão Liberal Pinto, 36 - Itaim Bibi | 6.30 kg | SXP | AWB: TXAQ663932457tx
+Joao Marco | Praça Dom Gastão Liberal Pinto, 99 - Itaim Bibi | 14.00 kg | EXP | AWB: TXAQ645479825tx
+Ricardo Li | Rua Concetto Campolim, 45 - Vila Nova Conceição | 9.39 kg | EXP | AWB: TXAQ659390918tx
+Claudia Ga | Rua Jerônimo da Veiga, 91 - Jardim Europa | 1.90 kg | EXP | AWB: AMZC196777740tx
+MARTHA CAN | Rua André Fernandes, 51 - Jardim Europa | 11.31 kg | EXP | AWB: TXAW233866599tx
+MARTHA CAN | Rua André Fernandes, 51 - Jardim Europa | 11.45 kg | EXP | AWB: TXAW233866581tx
+Paula Vand | Rua Manuel Guedes, 475 - Jardim Europa | 4.12 kg | EXP | AWB: ZARA140179334tx
+ALEX SEID | Rua Clodomiro Amazonas, 506 - Vila Nova Conceição | 13.23 kg | SXP | AWB: TXAQ660899857tx
+Paola Ras | Rua Clodomiro Amazonas, 661 - Vila Nova Conceição | 2.18 kg | EXP | AWB: TXAQ659301931tx
+MAIRA SCHI | Avenida Horácio Lafer, 10 ANDAR - Itaim Bibi | 7.24 kg | EXP | AWB: TXAQ656658432tx
+Karoline C | Avenida Horácio Lafer, 500 - Itaim Bibi | 5.85 kg | EXP | AWB: ZARA140122573tx
+ALEXANDRE | Avenida Horácio Lafer, 671 - Itaim Bibi | 12.30 kg | EXP | AWB: TXAQ660708470tx
+STEFANO LI | Rua Viradouro, 29 - Itaim Bibi | 13.74 kg | EXP | AWB: TXAQ656162302tx
+Giovanna A | Rua Viradouro, 120 - Itaim Bibi | 4.10 kg | EXP | AWB: ZARA140206021tx
+leticia | Rua Leopoldo Couto Magalhães Júnior, 1098 - Itaim Bibi | 0.90 kg | EXP | AWB: AMZC201237650tx`;
+
+const $=id=>document.getElementById(id);
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch(e){return d}};
+const DEF_CITY='São Paulo - SP';
+const DEF_ORIGIN={lat:-23.5860,lng:-46.6790,label:'Ponto padrão (Itaim Bibi)',id:null,source:'default',addr:null,acc:0};
+let raw=ld('rota_raw',null)||DEF, done=new Set(ld('rota_done',[])), city=ld('rota_city',DEF_CITY), mode='list';
+let geoCache=ld('rota_geo',{});
+let savedOrig=ld('rota_origin',null);
+let origin=savedOrig&&savedOrig.source==='manual'?savedOrig:{...DEF_ORIGIN};
+let items=[], routeState='idle', routeNote='', routeMap={}, routeKey='', routeSeq=0;
+
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h}
+function normQ(q){return q.replace(/\s*[-–]\s*/g,', ').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim()}
+async function geocode(rawQ){
+  const key=rawQ.trim().toLowerCase();
+  if(geoCache[key])return geoCache[key];
+  const q=normQ(rawQ);
+  const tryNom=async(s)=>{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(s),{headers:{'Accept-Language':'pt-BR'}});
+    if(!r.ok)return null;
+    const d=await r.json();
+    if(d&&d[0])return{lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon),name:d[0].name||'',display:d[0].display_name||''};
+    return null;
+  };
+  const tryPho=async(s)=>{
+    const r=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(s));
+    if(!r.ok)return null;
+    const d=await r.json();
+    const f=d&&d.features&&d.features[0];
+    if(f&&f.geometry&&f.geometry.coordinates){
+      const [lng,lat]=f.geometry.coordinates;
+      const p=f.properties||{};
+      return{lat,lng,name:p.name||p.street||'',display:[p.name||p.street,p.district,p.city,p.state].filter(Boolean).join(', ')};
+    }
+    return null;
+  };
+  let res=null;
+  try{res=await tryNom(q)}catch(e){}
+  if(!res){try{res=await tryPho(q)}catch(e){}}
+  if(!res&&/\d/.test(q)){
+    const noNum=q.replace(/,\s*\d+[a-zA-Z]?\b/g,'');
+    try{res=await tryNom(noNum)}catch(e){}
+    if(!res){try{res=await tryPho(noNum)}catch(e){}}
+  }
+  if(res){geoCache[key]=res;sv('rota_geo',geoCache)}
+  return res;
+}
+function formatManualAddr(val,geo){
+  let s=val.replace(/\s*[-–]\s*/g,' - ').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim();
+  if(geo&&geo.name){
+    const bare=geo.name.replace(/^(Rua|Avenida|Alameda|Praça|Travessa|Estrada|Rodovia)\s+/i,'');
+    if(bare&&bare.length<geo.name.length&&s.toLowerCase().startsWith(bare.toLowerCase())){
+      s=geo.name+s.slice(bare.length);
+    }
+  }
+  return s;
+}
+function parse(text){
+  const out=[];
+  text.split('\n').forEach(l=>{
+    let p=l.split('|').map(s=>s.trim()).filter(Boolean);
+    if(p.length&&/^\d+º$/.test(p[0]))p.shift();
+    if(p.length<2)return;
+    const [name,addr,kg='0',svc='EXP',awb='']=p;
+    const dash=addr.search(/\s+[–-]\s+/);
+    const left=dash>=0?addr.slice(0,dash).trim():addr.trim();
+    const right=dash>=0?addr.slice(dash).replace(/^\s*[–-]\s*/,'').trim():'';
+    const comma=left.indexOf(',');
+    const streetPart=comma>=0?left.slice(0,comma):left;
+    let numTxt=comma>=0?left.slice(comma+1).trim():'';
+    if(!numTxt){const mm=streetPart.match(/\(([^)]*)\)/);numTxt=mm?mm[1].trim():''}
+    const street=streetPart.replace(/\s*\(.*?\)\s*/g,'').trim();
+    const bairro=right||'';
+    const isFloor=/^\d+\s*[º°o]?\s*(andar|piso)\b/i.test(numTxt);
+    const numMatch=!isFloor&&numTxt.match(/^(\d+[a-zA-Z]?)(?:\b|$)/);
+    const num=numMatch?parseInt(numMatch[1],10):Infinity;
+    const mapNum=numMatch?numMatch[1]:'';
+    out.push({name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,kg:parseFloat(kg.replace(',','.'))||0,svc:/SXP/i.test(svc)?'SXP':'EXP',awb:awb.replace(/^AWB:\s*/i,''),hasNum:Boolean(numMatch)});
+  });
+  return out;
+}
+function mapsAddr(i){
+  const parts=[i.street];
+  if(i.hasNum)parts.push(i.mapNum);
+  if(i.bairro)parts.push(i.bairro);
+  const hasCity=/(?:,\s*[^,]+|\s+[–-]\s+[A-Z]{2}\b|\/[A-Z]{2}\b)/.test(i.bairro);
+  const c=(city||'').trim();
+  if(c&&!hasCity)parts.push(c);
+  return parts.join(', ');
+}
+function mapsUrl(i){
+  const params=new URLSearchParams({api:'1',destination:mapsAddr(i),travelmode:'driving'});
+  if((origin.source==='manual'||(origin.source==='stop'&&origin.id!==i.id))&&origin.addr){
+    params.set('origin',origin.addr);
+  }else if(origin.source==='gps'){
+    params.set('origin',origin.lat+','+origin.lng);
+  }
+  return 'https://www.google.com/maps/dir/?'+params.toString();
+}
+function build(){
+  items=parse(raw);
+  const order=[];items.forEach(i=>{if(!order.includes(i.street))order.push(i.street)});
+  items.forEach((i,k)=>{
+    i.stop=order.indexOf(i.street)+1;
+    i.id=i.awb+'#'+k;
+    const gKey=mapsAddr(i).toLowerCase();
+    const cached=geoCache[gKey];
+    if(cached){i.lat=cached.lat;i.lng=cached.lng;i.approx=false}
+    else{
+      let b=ST[i.street]||BAI[i.bairro]||BAI['Itaim Bibi'];
+      i.approx=!ST[i.street];
+      if(!ST[i.street]){const h=hash(i.street);b=[b[0]+((h%60)-30)/10000,b[1]+(((h>>6)%60)-30)/10000]}
+      const off=i.hasNum?(i.num%1200)/1200*0.0012:0;
+      i.lat=b[0];i.lng=b[1]+off;
+    }
+  });
+  items.sort((a,b)=>a.stop-b.stop||a.num-b.num);
+  items.forEach((i,k)=>i.ord=k);
+  if(origin.source==='stop'){
+    const cur=items.find(x=>x.id===origin.id);
+    if(cur)origin={lat:cur.lat,lng:cur.lng,label:ord(cur.stop)+' · '+cur.street+', '+cur.numTxt,id:cur.id,source:'stop',addr:mapsAddr(cur),acc:0};
+    else origin={...DEF_ORIGIN};
+  }
+}
+function hav(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function curOriginKey(){return origin.lat.toFixed(5)+','+origin.lng.toFixed(5)}
+function calc(){
+  const oKey=curOriginKey();
+  items.forEach(i=>{
+    if(origin.source==='stop'&&origin.id===i.id){i.km=0;i.min=0;i.real=true;return}
+    const r=oKey===routeKey&&routeMap[i.id];
+    if(r){i.km=r.km;i.min=r.min;i.real=true}
+    else{const km=hav(origin.lat,origin.lng,i.lat,i.lng)*1.4;i.km=km;i.min=Math.max(1,Math.round(km/22*60));i.real=false}
+  });
+}
+async function refreshRoutes(){
+  const seq=++routeSeq;
+  if(!items.length)return;
+  routeState='loading';routeNote='';render();
+  try{
+    const unknownStreets=[];
+    items.forEach(i=>{
+      if(i.approx&&!unknownStreets.some(u=>u.key===mapsAddr(i).toLowerCase())){
+        unknownStreets.push({key:mapsAddr(i).toLowerCase(),q:mapsAddr(i)});
+      }
+    });
+    for(let k=0;k<unknownStreets.length;k++){
+      if(seq!==routeSeq)return;
+      const g=await geocode(unknownStreets[k].q);
+      if(g){
+        items.forEach(i=>{if(mapsAddr(i).toLowerCase()===unknownStreets[k].key){i.lat=g.lat;i.lng=g.lng;i.approx=false}});
+      }
+      if(k<unknownStreets.length-1)await new Promise(r=>setTimeout(r,350));
+    }
+    if(seq!==routeSeq)return;
+    const oKey=curOriginKey();
+    const newMap={};
+    const BATCH=70;
+    for(let start=0;start<items.length;start+=BATCH){
+      const chunk=items.slice(start,start+BATCH);
+      const coords=[origin.lng.toFixed(6)+','+origin.lat.toFixed(6),...chunk.map(i=>i.lng.toFixed(6)+','+i.lat.toFixed(6))];
+      const url='https://router.project-osrm.org/table/v1/driving/'+coords.join(';')+'?sources=0&annotations=duration,distance';
+      const resp=await fetch(url);
+      if(!resp.ok)throw new Error('HTTP '+resp.status);
+      const data=await resp.json();
+      if(seq!==routeSeq)return;
+      if(data.code!=='Ok'||!data.durations||!data.distances)throw new Error('OSRM '+data.code);
+      const durs=data.durations[0], dists=data.distances[0];
+      chunk.forEach((it,idx)=>{
+        const dur=durs[idx+1], dist=dists[idx+1];
+        if(typeof dur==='number'&&typeof dist==='number'){
+          newMap[it.id]={km:dist/1000,min:Math.max(1,Math.round(dur/60))};
+        }
+      });
+    }
+    if(seq!==routeSeq)return;
+    routeKey=oKey;routeMap=newMap;routeState='real';
+  }catch(e){
+    if(seq!==routeSeq)return;
+    routeState='offline';
+  }
+  render();
+}
+const fmt=n=>n.toFixed(2).replace('.',',');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ord=n=>n+'º';
+
+function render(){
+  calc();
+  const q=$('q').value.trim().toLowerCase(), w=$('w').value;
+  let v=items.filter(i=>{
+    if(w==='l'&&!(i.kg<=5))return false;
+    if(w==='m'&&!(i.kg>5&&i.kg<=10))return false;
+    if(w==='h'&&!(i.kg>10))return false;
+    if(!q)return true;
+    if(/^\d+$/.test(q))return String(i.stop)===q||String(i.num).includes(q);
+    return (i.name+' '+i.street+' '+i.bairro+' '+i.awb).toLowerCase().includes(q);
+  });
+  v.sort((a,b)=>{
+    const da=done.has(a.id),db=done.has(b.id);
+    if(da!==db)return da?1:-1;
+    return mode==='time'?(a.min-b.min||a.ord-b.ord):a.ord-b.ord;
+  });
+  const nd=items.filter(i=>done.has(i.id)).length;
+  const rtBadge=routeState==='real'?'<span class="badge-rt real">Rota real</span>':routeState==='loading'?'<span class="badge-rt off">Calculando rota real…</span>':routeState==='offline'?'<span class="badge-rt off">Estimativa offline</span>':'';
+  const accWarn=origin.source==='gps'&&origin.acc>150?'<br>⚠ GPS aproximado (±'+(origin.acc>=1000?(origin.acc/1000).toFixed(1).replace('.',',')+' km':origin.acc+' m')+'). Digite seu endereço acima para precisão exata.':'';
+  const extra=routeNote?'<br>'+esc(routeNote):'';
+  $('info').innerHTML='Partida: '+esc(origin.label)+' · '+nd+'/'+items.length+' concluídas · '+new Set(items.map(i=>i.stop)).size+' paradas'+rtBadge+accWarn+extra;
+  $('list').innerHTML=v.length?v.map(i=>{
+    const d=done.has(i.id),hv=i.kg>10,sx=i.svc==='SXP',isOrig=origin.id===i.id;
+    return `<div class="card${sx?' sxp':''}${hv?' heavy':''}${d?' done':''}${isOrig?' origin':''}" data-id="${esc(i.id)}" title="Abrir rota no Google Maps">
+<div class="badge">${ord(i.stop)}</div>
+<div class="mid"><div class="nm">${esc(i.name)}</div>
+<div class="ad">${esc(i.street)}, ${esc(i.numTxt)}${i.bairro?' - '+esc(i.bairro):''}</div>
+<div class="tags"><span class="t${hv?' hv':''}">${hv?'⚠ ':''}${fmt(i.kg)} kg</span><span class="t ${sx?'sx':'ex'}">${i.svc}</span><span class="t">${esc(i.awb)}</span></div></div>
+<div class="rt"><div class="min">${isOrig?'Partida':i.min+' min'}</div><div class="km">${fmt(i.km)} km</div>
+<div class="mini"><button class="${isOrig?'on':''}" data-o="${esc(i.id)}" title="${isOrig?'Remover ponto de partida':'Usar como ponto de partida no app e no Google Maps'}">${isOrig?'✓ Partida':'Partir daqui'}</button><button class="chk" data-c="${esc(i.id)}" aria-label="Concluir">${d?'✓':'☐'}</button></div></div></div>`}).join(''):'<div id="empty">Nenhuma entrega encontrada.</div>';
+}
+$('list').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]');
+  if(c){e.stopPropagation();const id=c.dataset.c;done.has(id)?done.delete(id):done.add(id);sv('rota_done',[...done]);render();return}
+  if(o){e.stopPropagation();const id=o.dataset.o;if(origin.id===id){origin={...DEF_ORIGIN}}else{const i=items.find(x=>x.id===id);origin={lat:i.lat,lng:i.lng,label:ord(i.stop)+' · '+i.street+', '+i.numTxt,id:i.id,source:'stop',addr:mapsAddr(i),acc:0};$('origIn').value=''}sv('rota_origin',null);refreshRoutes();return}
+  const card=e.target.closest('.card');if(!card)return;
+  const i=items.find(x=>x.id===card.dataset.id);
+  window.open(mapsUrl(i),'_blank','noopener');
+});
+async function setManualOrigin(){
+  const val=$('origIn').value.trim();
+  if(!val){origin={...DEF_ORIGIN};sv('rota_origin',null);routeNote='';refreshRoutes();return}
+  routeNote='Buscando endereço de partida…';render();
+  const geo=await geocode(val);
+  if(geo){
+    const pretty=formatManualAddr(val,geo);
+    $('origIn').value=pretty;
+    origin={lat:geo.lat,lng:geo.lng,label:pretty,id:null,source:'manual',addr:pretty,acc:0};
+    sv('rota_origin',origin);
+    routeNote='';
+    refreshRoutes();
+  }else{
+    origin={lat:DEF_ORIGIN.lat,lng:DEF_ORIGIN.lng,label:val,id:null,source:'manual',addr:val,acc:0};
+    sv('rota_origin',origin);
+    routeState='offline';
+    routeNote='Endereço não localizado no mapa offline/online — o Google Maps ainda usará "'+val+'" como partida.';
+    render();
+  }
+}
+$('origSet').onclick=setManualOrigin;
+$('origIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setManualOrigin()}});
+function setMode(m){mode=m;$('sList').classList.toggle('on',m==='list');$('sTime').classList.toggle('on',m==='time');render()}
+$('sList').onclick=()=>setMode('list');$('sTime').onclick=()=>setMode('time');
+$('q').oninput=render;$('w').onchange=render;
+$('gps').onclick=()=>{
+  if(!navigator.geolocation){routeNote='Geolocalização indisponível neste navegador.';render();return}
+  routeNote='Obtendo localização…';render();
+  navigator.geolocation.getCurrentPosition(p=>{
+    const acc=Math.round(p.coords.accuracy||0);
+    origin={lat:p.coords.latitude,lng:p.coords.longitude,label:'Minha localização (GPS)',id:null,source:'gps',addr:null,acc};
+    $('origIn').value='';sv('rota_origin',null);routeNote='';refreshRoutes();
+  },
+  err=>{routeNote='Não foi possível obter o GPS ('+err.message+'). Digite seu endereço acima ou use "Partir daqui".';render()},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+};
+const M=$('modal'),mm=t=>$('mMsg').textContent=t;
+$('mCity').value=city;
+$('mCity').oninput=()=>{city=$('mCity').value.trim();sv('rota_city',city);if(origin.source==='stop'){const cur=items.find(x=>x.id===origin.id);if(cur)origin.addr=mapsAddr(cur)}};
+$('add').onclick=()=>{mm('');$('mCity').value=city;M.classList.add('show')};
+$('mClose').onclick=()=>M.classList.remove('show');
+M.onclick=e=>{if(e.target===M)M.classList.remove('show')};
+function apply(r,msg){raw=r;sv('rota_raw',r);build();refreshRoutes();mm(msg)}
+$('mAdd').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Nenhuma linha válida encontrada.');return}apply(raw+'\n'+t,n+' entregas adicionadas.');$('ta').value=''};
+$('mRep').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Cole ao menos uma linha válida.');return}done=new Set();sv('rota_done',[]);apply(t,'Lista substituída: '+n+' entregas.');$('ta').value=''};
+$('mReset').onclick=()=>{done=new Set();sv('rota_done',[]);city=DEF_CITY;sv('rota_city',city);$('mCity').value=city;origin={...DEF_ORIGIN};sv('rota_origin',null);$('origIn').value='';routeNote='';apply(DEF,'Romaneio padrão restaurado.')};
+if(origin.source==='manual'&&origin.addr)$('origIn').value=origin.addr;
+build();refreshRoutes();
+let dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('inst').hidden=true};
+window.addEventListener('appinstalled',()=>{$('inst').hidden=true});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

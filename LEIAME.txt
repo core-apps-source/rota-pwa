@@ -1,0 +1,11 @@
+Rota de Entregas Last-Mile (PWA)
+
+Arquivos: index.html, manifest.webmanifest, sw.js, icons/
+
+IMPORTANTE: PWA e GPS só funcionam em HTTPS (ou localhost), nunca abrindo o arquivo direto (file://).
+
+Teste local:   python3 -m http.server 8080   e abra http://localhost:8080
+Publicar:      suba a pasta inteira no Netlify Drop, GitHub Pages, Cloudflare Pages ou Vercel.
+Instalar:      Android/Chrome: botão "Instalar" no app ou menu > Instalar app.
+               iPhone/Safari: Compartilhar > Adicionar à Tela de Início.
+Após alterar arquivos, mude CACHE = 'rota-v1' em sw.js (ex.: rota-v2) para forçar atualização.
