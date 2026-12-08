@@ -82,7 +82,7 @@ textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:ver
     <button class="btn pri" id="add" style="margin-left:auto">+ Adicionar Romaneio</button>
   </div>
   <div class="row">
-    <input type="search" id="q" placeholder="Buscar parada, nº, nome ou rua">
+    <input type="search" id="q" placeholder="Buscar parada, folha, nº, nome ou rua">
     <select id="w"><option value="all">Todos</option><option value="l">Leves até 5 kg</option><option value="m">Médios 5 a 10 kg</option><option value="h">Pesados +10 kg</option></select>
   </div>
 </header>
@@ -90,59 +90,111 @@ textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:ver
 
 <div id="modal"><div class="sheet">
   <b>Adicionar Romaneio</b>
-  <p>Uma entrega por linha: Nome | Rua X, 123 - Bairro | 5,2 kg | EXP | AWB: CODIGO. O prefixo 1º | é opcional. Ruas repetidas recebem o mesmo número de parada.</p>
+  <p>Cole a tabela direto da planilha/PDF (Parada &nbsp; Nº Folha &nbsp; Endereço / Bairro &nbsp; Destinatário) ou uma entrega por linha com | (Nome | Rua X, 123 - Bairro | 5,2 kg | EXP | AWB).</p>
   <label style="font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px">Cidade / UF padrão (usada no Google Maps quando o endereço não informar cidade)
     <input type="text" id="mCity" placeholder="Ex.: São Paulo - SP (vazio = não adicionar)">
   </label>
-  <textarea id="ta" placeholder="Maria Silva | Rua Tabapuã, 500 - Itaim Bibi | 3,2 kg | SXP | AWB: ABC123"></textarea>
+  <textarea id="ta" placeholder="1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS"></textarea>
   <div class="row"><button class="btn pri" id="mAdd">Adicionar à lista</button><button class="btn" id="mRep">Substituir lista</button></div>
   <div class="row"><button class="btn" id="mReset">Restaurar romaneio padrão</button><button class="btn" id="mClose" style="margin-left:auto">Fechar</button></div>
   <p id="mMsg"></p>
 </div></div>
 
 <script>
-const ST={'Rua Jesuíno Arruda':[-23.5833,-46.6789],'Rua Tabapuã':[-23.5844,-46.6778],'Rua Lopes Neto':[-23.5881,-46.6831],'Rua Salvador Cardoso':[-23.5858,-46.6762],'Rua Joaquim Floriano':[-23.5866,-46.6745],'Rua Brasília':[-23.5892,-46.6749],'Rua Virgílio Várzea':[-23.5905,-46.6758],'Praça Dom Gastão Liberal Pinto':[-23.5912,-46.6765],'Rua Concetto Campolim':[-23.5924,-46.6741],'Rua Jerônimo da Veiga':[-23.5819,-46.6775],'Rua André Fernandes':[-23.5812,-46.6768],'Rua Manuel Guedes':[-23.5825,-46.6795],'Rua Clodomiro Amazonas':[-23.5918,-46.6725],'Avenida Horácio Lafer':[-23.5876,-46.6840],'Rua Viradouro':[-23.5869,-46.6815],'Rua Leopoldo Couto Magalhães Júnior':[-23.5861,-46.6802]};
-const BAI={'Itaim Bibi':[-23.5860,-46.6790],'Jardim Europa':[-23.5820,-46.6780],'Vila Nova Conceição':[-23.5920,-46.6735]};
-const DEF=`Rafael Pre | Rua Jesuíno Arruda, 681 - Itaim Bibi | 9.93 kg | EXP | AWB: TXAQ656901899tx
-Vivian Cec | Rua Jesuíno Arruda, 755 - Itaim Bibi | 5.26 kg | EXP | AWB: ZARA140183691tx
-LUCIA GIME | Rua Tabapuã, 479 - Itaim Bibi | 5.44 kg | EXP | AWB: TXAQ659984694tx
-RENNAN AMO | Rua Tabapuã, 665 - Itaim Bibi | 5.68 kg | EXP | AWB: TXAQ663294635tx
-FLAVIA SAN | Rua Tabapuã, 1026 - Itaim Bibi | 9.30 kg | EXP | AWB: TXAQ664851631tx
-MINI MERCA | Rua Tabapuã, 1029 - Itaim Bibi | 2.29 kg | EXP | AWB: TXAQ657491155tx
-Conferir Etiqueta (Sem endereço na folha) | Rua Tabapuã (Conferir nº) - Itaim Bibi | 4.93 kg | EXP | AWB: TXAQ659885230tx
-Tatiana Fi | Rua Lopes Neto, 303 - Itaim Bibi | 2.88 kg | EXP | AWB: TXAQ665443626tx
-EDUARDO NO | Rua Salvador Cardoso, 33 - Itaim Bibi | 7.76 kg | EXP | AWB: TXAQ662529635tx
-Maria Fern | Rua Salvador Cardoso, 176 - Itaim Bibi | 4.48 kg | EXP | AWB: ZARA121958805tx
-Junior Les | Rua Joaquim Floriano, 101 - Itaim Bibi | 3.52 kg | EXP | AWB: TXAQ662329218tx
-Renata Lop | Rua Joaquim Floriano, 133 - Itaim Bibi | 5.89 kg | EXP | AWB: TXAQ659971640tx
-ALEX NOT A | Rua Joaquim Floriano, 636 - Itaim Bibi | 26.55 kg | SXP | AWB: TXAQ655553626tx
-Auma Capit | Rua Joaquim Floriano, 820 - Itaim Bibi | 3.56 kg | EXP | AWB: TXAQ659420681tx
-GABRIEL ME | Rua Joaquim Floriano, 855 - Itaim Bibi | 7.14 kg | EXP | AWB: TXAQ660963695tx
-lisandra z | Rua Brasília, 99 - Itaim Bibi | 3.90 kg | EXP | AWB: TXAQ650974066tx
-RICARDO AN | Rua Brasília, 120 - Itaim Bibi | 4.18 kg | SXP | AWB: TXAQ662749530tx
-FREDERICO | Rua Brasília, 131 - Itaim Bibi | 5.87 kg | EXP | AWB: TXAQ665093803tx
-BEATRIZ OL | Rua Virgílio Várzea, 119 - Itaim Bibi | 11.05 kg | EXP | AWB: TXAQ662983691tx
-CHRISTINE | Praça Dom Gastão Liberal Pinto, 36 - Itaim Bibi | 6.30 kg | SXP | AWB: TXAQ663932457tx
-Joao Marco | Praça Dom Gastão Liberal Pinto, 99 - Itaim Bibi | 14.00 kg | EXP | AWB: TXAQ645479825tx
-Ricardo Li | Rua Concetto Campolim, 45 - Vila Nova Conceição | 9.39 kg | EXP | AWB: TXAQ659390918tx
-Claudia Ga | Rua Jerônimo da Veiga, 91 - Jardim Europa | 1.90 kg | EXP | AWB: AMZC196777740tx
-MARTHA CAN | Rua André Fernandes, 51 - Jardim Europa | 11.31 kg | EXP | AWB: TXAW233866599tx
-MARTHA CAN | Rua André Fernandes, 51 - Jardim Europa | 11.45 kg | EXP | AWB: TXAW233866581tx
-Paula Vand | Rua Manuel Guedes, 475 - Jardim Europa | 4.12 kg | EXP | AWB: ZARA140179334tx
-ALEX SEID | Rua Clodomiro Amazonas, 506 - Vila Nova Conceição | 13.23 kg | SXP | AWB: TXAQ660899857tx
-Paola Ras | Rua Clodomiro Amazonas, 661 - Vila Nova Conceição | 2.18 kg | EXP | AWB: TXAQ659301931tx
-MAIRA SCHI | Avenida Horácio Lafer, 10 ANDAR - Itaim Bibi | 7.24 kg | EXP | AWB: TXAQ656658432tx
-Karoline C | Avenida Horácio Lafer, 500 - Itaim Bibi | 5.85 kg | EXP | AWB: ZARA140122573tx
-ALEXANDRE | Avenida Horácio Lafer, 671 - Itaim Bibi | 12.30 kg | EXP | AWB: TXAQ660708470tx
-STEFANO LI | Rua Viradouro, 29 - Itaim Bibi | 13.74 kg | EXP | AWB: TXAQ656162302tx
-Giovanna A | Rua Viradouro, 120 - Itaim Bibi | 4.10 kg | EXP | AWB: ZARA140206021tx
-leticia | Rua Leopoldo Couto Magalhães Júnior, 1098 - Itaim Bibi | 0.90 kg | EXP | AWB: AMZC201237650tx`;
+const ST={'rua teodoro sampaio':[-23.56106,-46.68348],'avenida nove de julho':[-23.57232,-46.66495],'rua bandeira paulista':[-23.58617,-46.67514],'rua japão':[-23.57853,-46.67358],'rua jerônimo da veiga':[-23.5819,-46.6775],'rua campos bicudo':[-23.58163,-46.68227],'rua manuel guedes':[-23.58055,-46.68019],'rua victor malzoni':[-23.5863,-46.68178],'rua iguatemi':[-23.58514,-46.68204],'rua da mata':[-23.58009,-46.67598],'rua jesuíno arruda':[-23.58202,-46.6745],'rua professor carlos de carvalho':[-23.5833,-46.68018],'rua aracari':[-23.58341,-46.68528],'rua araçari':[-23.58341,-46.68528],'rua pedroso alvarenga':[-23.58027,-46.67262],'rua pais de araújo':[-23.5836,-46.68128],'rua tabapuã':[-23.58352,-46.67723],'rua joaquim floriano':[-23.58501,-46.67613],'rua professor tamandaré toledo':[-23.58353,-46.67488],'rua antônio felício':[-23.5789,-46.67439],'rua urimonduba':[-23.57823,-46.67269],'rua doutor renato paes de barros':[-23.58027,-46.67481],'rua itacema':[-23.57888,-46.67104],'rua brasília':[-23.58305,-46.6723],'rua joão cachoeira':[-23.5879,-46.67679],'rua clodomiro amazonas':[-23.58539,-46.67978],'avenida horácio lafer':[-23.58879,-46.68729],'rua viradouro':[-23.58534,-46.68074],'rua leopoldo couto magalhães júnior':[-23.58744,-46.67948],'rua iara':[-23.58525,-46.6737],'rua luís dias':[-23.58848,-46.67785],'rua manuel da nóbrega':[-23.5726,-46.65237],'rua topázio':[-23.57632,-46.63513],'rua apeu':[-23.6129,-46.61146],'rua apeú':[-23.6129,-46.61146],'rua doutor zito':[-23.65125,-46.61098],'avenida engenheiro armando de arruda pereira':[-23.66578,-46.63808],'rua franklin magalhães':[-23.65236,-46.65697],'rua daniel defoe':[-23.68209,-46.6831],'rua nova fátima':[-23.66601,-46.69152],'rua alberto luz':[-23.6792,-46.70548],'avenida mário lopes leão':[-23.65143,-46.71541]};
+const BAI={'Itaim Bibi':[-23.5860,-46.6790],'Jardim Europa':[-23.5820,-46.6780],'Vila Nova Conceição':[-23.5920,-46.6735],'Pinheiros':[-23.5615,-46.6850],'Jardim Paulista':[-23.5720,-46.6650],'Paraíso':[-23.5730,-46.6480],'Vila Mariana':[-23.5830,-46.6380],'Vila Brasílio Machado':[-23.6130,-46.6115],'Parque Bristol':[-23.6440,-46.6085],'Vila Santa Catarina':[-23.6525,-46.6570],'Vila Arriete':[-23.6820,-46.6830],'Jardim Jua':[-23.6660,-46.6915],'Socorro':[-23.6790,-46.7055],'Santo Amaro':[-23.6515,-46.7155]};
+const DEF=`1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS
+2	1	Avenida Nove De Julho, 9 / Jardim Paulista	FELIPE HAM
+2	78	Avenida Nove De Julho, 62 / Jardim Paulista	Eduardo te
+2	77	Avenida Nove De Julho, 5483 / Jardim Paulista	Sandra Sto
+3	36	Rua Bandeira Paulista, 292 / Itaim Bibi	Mariana Am
+3	37	Rua Bandeira Paulista, 555 / Itaim Bibi	AFONSO NOT
+4	16	Rua Japão, 33 / Itaim Bibi	ALEXANDRE
+4	17	Rua Japão, 63 / Itaim Bibi	Ana Caroli
+5	55	Rua Jerônimo Da Veiga, 220 / Jardim Europa	Regina Xav
+6	56	Rua Campos Bicudo, 174 / Jardim Europa	MARINA LO
+7	57	Rua Manuel Guedes, 139 / Jardim Europa	DIEGO PUER
+8	3	Rua Victor Malzoni, 21 / Itaim Bibi	Hilton Ara
+8	4	Rua Victor Malzoni, 21 / Itaim Bibi	veirano ad
+9	2	Rua Iguatemi, 151 / Itaim Bibi	Rafael Pim
+10	27	Rua Da Mata, 173 / Itaim Bibi	MARCELO AL
+11	41	Rua Jesuíno Arruda, 445 / Itaim Bibi	Guilherme
+12	28	Rua Professor Carlos De Carvalho, 114 / Itaim Bibi	THOMAZ CAL
+13	5	Rua Aracari, 177 / Itaim Bibi	THAIS FERL
+14	22	Rua Pedroso Alvarenga, 61 / Itaim Bibi	isis maely
+14	82	Rua Pedroso Alvarenga, 100 (Até 429 - Lado Ímpar)	BIANCA MEN
+14	26	Rua Pedroso Alvarenga, 116 / Itaim Bibi	ARIANA WAG
+14	24	Rua Pedroso Alvarenga, 217 / Itaim Bibi	BIANCA MIN
+14	25	Rua Pedroso Alvarenga, 217 / Itaim Bibi	BIANCA MIN
+14	23	Rua Pedroso Alvarenga, 1004 / Itaim Bibi	MICHELE ME
+14	21	Rua Pedroso Alvarenga, 1254 / Itaim Bibi	Reynaldo D
+15	35	Rua Pais De Araújo, 90 / Itaim Bibi	Samira Sou
+15	34	Rua Pais De Araújo, 119 / Itaim Bibi	METTA REST
+15	29	Rua Pais De Araújo, 138 (Restaurante Marena)	MARENA CUC
+15	30	Rua Pais De Araújo, 138 (Restaurante Marena)	MARENA CUC
+15	31	Rua Pais De Araújo, 138 (Restaurante Marena)	MARENA CUC
+15	32	Rua Pais De Araújo, 138 (Restaurante Marena)	MARENA CUC
+15	33	Rua Pais De Araújo, 138 (Restaurante Marena)	MARENA CUC
+16	42	Rua Tabapuã, 240 / Itaim Bibi	Gustavo Ar
+16	43	Rua Tabapuã, 422 / Itaim Bibi	FÁBIA ALME
+16	44	Rua Tabapuã, 680 / Itaim Bibi	ANA CAROLI
+16	48	Rua Tabapuã, 703 / Itaim Bibi	Victor Lem
+16	45	Rua Tabapuã, 1554 (12 Andar) / Itaim Bibi	Edgar Buen
+16	46	Rua Tabapuã, 1555 / Itaim Bibi	CLAUDETE M
+16	47	Rua Tabapuã, 1590 / Itaim Bibi	Carolina R
+17	49	Rua Joaquim Floriano, 636 / Itaim Bibi	ALEX NOT A
+17	50	Rua Joaquim Floriano, 913 / Itaim Bibi	GEF Brasil
+18	40	Rua Professor Tamandaré Toledo, 64 / Itaim Bibi	OTAVIO BAR
+18	38	Rua Professor Tamandaré Toledo, 104 / Itaim Bibi	GILBERTO B
+18	39	Rua Professor Tamandaré Toledo, 104 / Itaim Bibi	GILBERTO B
+19	15	Rua Antônio Felício, 112 / Itaim Bibi	JOSÉ NAIME
+20	18	Rua Urimonduba, 144 / Itaim Bibi	GLAUBER GR
+20	19	Rua Urimonduba, 195 / Itaim Bibi	Patricia M
+20	20	Rua Urimonduba, AP 21 / Itaim Bibi	CLAUDETE G
+21	12	Rua Doutor Renato Paes De Barros, 102 / Itaim Bibi	Lina Lopes
+21	13	Rua Doutor Renato Paes De Barros, 188 / Itaim Bibi	GUILHERME
+21	14	Rua Doutor Renato Paes De Barros, 188 / Itaim Bibi	LUCIANA MO
+21	80	Rua Doutor Renato Paes De Barros, 188 / Itaim Bibi	Umberto Ca
+22	81	Rua Itacema, 275 / Itaim Bibi	Alana Mira
+23	52	Rua Brasília, 62 / Itaim Bibi	MONICA M M
+23	51	Rua Brasília, 120 / Itaim Bibi	Mariana An
+24	53	Rua João Cachoeira, 811 S / Vila Nova Conceição	TERESINHA
+24	54	Rua João Cachoeira, 892 / Itaim Bibi	CAIO NEPOM
+25	58	Rua Clodomiro Amazonas, 120 / Vila Nova Conceição	ELAINE CRI
+26	59	Avenida Horácio Lafer, 120 / Itaim Bibi	Rodrigo Ar
+26	60	Avenida Horácio Lafer, 383 / Itaim Bibi	CONDOMINIO
+27	62	Rua Viradouro, 97 / Itaim Bibi	Juliana Ma
+27	61	Rua Viradouro, 120 / Itaim Bibi	Fernanda F
+28	83	Rua Leopoldo Couto Magalhães Júnior, 110 / Itaim	Enrique Le
+28	65	Rua Leopoldo Couto Magalhães Júnior, 172 / Itaim	Ana Teixel
+28	66	Rua Leopoldo Couto Magalhães Júnior, 172 / Itaim	Ana Teixel
+28	84	Rua Leopoldo Couto Magalhães Júnior, 700 / Itaim	RAFAEL FER
+28	63	Rua Leopoldo Couto Magalhães Júnior, 1337 / Itaim	Tavinha Fi
+28	64	Rua Leopoldo Couto Magalhães Júnior, APTO 44C / I	RAFAELA VI
+28	67	Rua Leopoldo Couto Magalhães Júnior, APTO 126 / I	ISABELLA C
+29	71	Rua Iara, 84 / Itaim Bibi	Raul Guede
+29	68	Rua Iara, 122 / Itaim Bibi	Cláudia He
+29	69	Rua Iara, 123 / Itaim Bibi	ACILENE CL
+29	70	Rua Iara, 123 / Itaim Bibi	AURO IASI
+30	72	Rua Luís Dias, 85 / Itaim Bibi	FELIPE VAR
+31	6	Rua Manuel Da Nóbrega, 646 / Paraíso	VIVIAN MEL
+32	7	Rua Topázio, 701 / Vila Mariana	WERIK ALME
+33	9	Rua Apeu, 87 / Vila Brasílio Machado	NATHALIA O
+34	8	Rua Doutor Zito, 14 / Parque Bristol	ALEXANDRE
+35	79	Avenida Engenheiro Armando De Arruda Pereira, 188	Adriana Pa
+36	10	Rua Franklin Magalhães, 280 / Vila Santa Catarina	CARLOS EDU
+37	11	Rua Daniel Defoe, 398 / Vila Arriete	ANDRÉ LUIZ
+38	73	Rua Nova Fátima, 140 / Jardim Jua	NICOLAS RE
+39	75	Rua Alberto Luz, 191 / Socorro	ELIAS VIDA
+40	74	Avenida Mário Lopes Leão, 1350 / Santo Amaro	MARIA GOME`;
 
 const $=id=>document.getElementById(id);
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch(e){return d}};
+const ROM_VER=2;
 const DEF_CITY='São Paulo - SP';
 const DEF_ORIGIN={lat:-23.5860,lng:-46.6790,label:'Ponto padrão (Itaim Bibi)',id:null,source:'default',addr:null,acc:0};
+if(ld('rota_ver',0)!==ROM_VER){sv('rota_raw',null);sv('rota_done',[]);sv('rota_ver',ROM_VER)}
 let raw=ld('rota_raw',null)||DEF, done=new Set(ld('rota_done',[])), city=ld('rota_city',DEF_CITY), mode='list';
 let geoCache=ld('rota_geo',{});
 let savedOrig=ld('rota_origin',null);
@@ -195,27 +247,76 @@ function formatManualAddr(val,geo){
   }
   return s;
 }
+function splitAddrBairro(addr){
+  let depth=0;
+  for(let i=0;i<addr.length;i++){
+    const ch=addr[i];
+    if(ch==='(')depth++;
+    else if(ch===')'&&depth>0)depth--;
+    else if(depth===0&&ch==='/'&&i>0&&/\s/.test(addr[i-1])&&/\s/.test(addr[i+1]||'')){
+      return[addr.slice(0,i).trim(),addr.slice(i+1).trim()];
+    }
+  }
+  depth=0;
+  for(let i=0;i<addr.length;i++){
+    const ch=addr[i];
+    if(ch==='(')depth++;
+    else if(ch===')'&&depth>0)depth--;
+    else if(depth===0&&(ch==='-'||ch==='–')&&i>0&&/\s/.test(addr[i-1])&&/\s/.test(addr[i+1]||'')){
+      return[addr.slice(0,i).trim(),addr.slice(i+1).trim()];
+    }
+  }
+  return[addr.trim(),''];
+}
 function parse(text){
   const out=[];
-  text.split('\n').forEach(l=>{
-    let p=l.split('|').map(s=>s.trim()).filter(Boolean);
-    if(p.length&&/^\d+º$/.test(p[0]))p.shift();
-    if(p.length<2)return;
-    const [name,addr,kg='0',svc='EXP',awb='']=p;
-    const dash=addr.search(/\s+[–-]\s+/);
-    const left=dash>=0?addr.slice(0,dash).trim():addr.trim();
-    const right=dash>=0?addr.slice(dash).replace(/^\s*[–-]\s*/,'').trim():'';
+  const rawLines=text.split(/\r?\n/);
+  const lines=[];
+  for(let idx=0;idx<rawLines.length;idx++){
+    const cur=rawLines[idx].trim();
+    if(!cur)continue;
+    if(/^\d+\t\d+\t[^\t]+$/.test(cur)&&idx+1<rawLines.length){
+      const nxt=rawLines[idx+1].trim();
+      if(nxt&&!nxt.includes('\t')&&!nxt.includes('|')&&!/^\d+\s+\d+\s/.test(nxt)){
+        lines.push(cur+'\t'+nxt);idx++;continue;
+      }
+    }
+    lines.push(cur);
+  }
+  lines.forEach((l,row)=>{
+    let name='',addr='',kgTxt='',svcTxt='',awb='',folha='',expStop=null,hasKg=false,hasSvc=false;
+    if(l.includes('\t')||/^\d+\s+\d+\s+.+\s{2,}\S/.test(l)){
+      const cols=l.includes('\t')?l.split('\t').map(s=>s.trim()).filter(Boolean):l.match(/^(\d+)\s+(\d+)\s+(.+?)\s{2,}(.+)$/).slice(1).map(s=>s.trim());
+      if(!cols.length||/^parada$/i.test(cols[0]))return;
+      if(cols.length>=4&&/^\d+$/.test(cols[0])&&/^\d+$/.test(cols[1])){
+        expStop=parseInt(cols[0],10);folha=cols[1];addr=cols[2];name=cols[3];
+      }else if(cols.length>=3&&/^\d+$/.test(cols[0])){
+        expStop=parseInt(cols[0],10);addr=cols[1];name=cols[2];
+      }else if(cols.length>=2){
+        addr=cols[0];name=cols[1];
+      }else return;
+    }else{
+      let p=l.split('|').map(s=>s.trim()).filter(Boolean);
+      if(p.length&&/^\d+º?$/.test(p[0]))expStop=parseInt(p.shift(),10);
+      if(p.length<2)return;
+      [name,addr,kgTxt='',svcTxt='',awb='']=p;
+      hasKg=Boolean(kgTxt);hasSvc=Boolean(svcTxt);
+    }
+    const [left,right]=splitAddrBairro(addr);
     const comma=left.indexOf(',');
     const streetPart=comma>=0?left.slice(0,comma):left;
     let numTxt=comma>=0?left.slice(comma+1).trim():'';
     if(!numTxt){const mm=streetPart.match(/\(([^)]*)\)/);numTxt=mm?mm[1].trim():''}
     const street=streetPart.replace(/\s*\(.*?\)\s*/g,'').trim();
-    const bairro=right||'';
+    let bairro=right||'';
+    if(bairro==='Itaim'||bairro==='I')bairro='Itaim Bibi';
     const isFloor=/^\d+\s*[º°o]?\s*(andar|piso)\b/i.test(numTxt);
     const numMatch=!isFloor&&numTxt.match(/^(\d+[a-zA-Z]?)(?:\b|$)/);
     const num=numMatch?parseInt(numMatch[1],10):Infinity;
     const mapNum=numMatch?numMatch[1]:'';
-    out.push({name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,kg:parseFloat(kg.replace(',','.'))||0,svc:/SXP/i.test(svc)?'SXP':'EXP',awb:awb.replace(/^AWB:\s*/i,''),hasNum:Boolean(numMatch)});
+    const kg=hasKg?(parseFloat(kgTxt.replace(',','.'))||0):0;
+    const svc=/SXP/i.test(svcTxt)?'SXP':(hasSvc?'EXP':'');
+    out.push({row,expStop,folha,name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,kg,hasKg,svc,hasSvc,awb:awb.replace(/^AWB:\s*/i,''),hasNum:Boolean(numMatch)});
   });
   return out;
 }
@@ -239,23 +340,36 @@ function mapsUrl(i){
 }
 function build(){
   items=parse(raw);
-  const order=[];items.forEach(i=>{if(!order.includes(i.street))order.push(i.street)});
+  const stBairro={};
+  items.forEach(i=>{
+    const sk=i.street.toLowerCase();
+    if(i.bairro&&(!stBairro[sk]||i.bairro.length>stBairro[sk].length))stBairro[sk]=i.bairro;
+  });
+  items.forEach(i=>{
+    const full=stBairro[i.street.toLowerCase()];
+    if(full&&(!i.bairro||full.toLowerCase().startsWith(i.bairro.toLowerCase())))i.bairro=full;
+  });
+  const order=[];items.forEach(i=>{const sk=i.street.toLowerCase();if(!order.includes(sk))order.push(sk)});
   items.forEach((i,k)=>{
-    i.stop=order.indexOf(i.street)+1;
-    i.id=i.awb+'#'+k;
+    i.stop=i.expStop||(order.indexOf(i.street.toLowerCase())+1);
+    i.id=(i.folha?'F'+i.folha:i.awb||'S'+i.stop)+'#'+k;
     const gKey=mapsAddr(i).toLowerCase();
     const cached=geoCache[gKey];
+    const stCoord=ST[i.street.toLowerCase()];
     if(cached){i.lat=cached.lat;i.lng=cached.lng;i.approx=false}
     else{
-      let b=ST[i.street]||BAI[i.bairro]||BAI['Itaim Bibi'];
-      i.approx=!ST[i.street];
-      if(!ST[i.street]){const h=hash(i.street);b=[b[0]+((h%60)-30)/10000,b[1]+(((h>>6)%60)-30)/10000]}
+      let b=stCoord||BAI[i.bairro]||BAI['Itaim Bibi'];
+      i.approx=!stCoord;
+      if(!stCoord){const h=hash(i.street);b=[b[0]+((h%60)-30)/10000,b[1]+(((h>>6)%60)-30)/10000]}
       const off=i.hasNum?(i.num%1200)/1200*0.0012:0;
       i.lat=b[0];i.lng=b[1]+off;
     }
   });
-  items.sort((a,b)=>a.stop-b.stop||a.num-b.num);
+  items.sort((a,b)=>a.stop-b.stop||a.num-b.num||a.row-b.row);
   items.forEach((i,k)=>i.ord=k);
+  const anyKg=items.some(i=>i.hasKg);
+  $('w').hidden=!anyKg;
+  if(!anyKg)$('w').value='all';
   if(origin.source==='stop'){
     const cur=items.find(x=>x.id===origin.id);
     if(cur)origin={lat:cur.lat,lng:cur.lng,label:ord(cur.stop)+' · '+cur.street+', '+cur.numTxt,id:cur.id,source:'stop',addr:mapsAddr(cur),acc:0};
@@ -333,8 +447,8 @@ function render(){
     if(w==='m'&&!(i.kg>5&&i.kg<=10))return false;
     if(w==='h'&&!(i.kg>10))return false;
     if(!q)return true;
-    if(/^\d+$/.test(q))return String(i.stop)===q||String(i.num).includes(q);
-    return (i.name+' '+i.street+' '+i.bairro+' '+i.awb).toLowerCase().includes(q);
+    if(/^\d+$/.test(q))return String(i.stop)===q||String(i.folha)===q||String(i.num).includes(q);
+    return (i.name+' '+i.street+' '+i.bairro+' '+i.awb+' '+(i.folha?'folha '+i.folha+' f'+i.folha:'')).toLowerCase().includes(q);
   });
   v.sort((a,b)=>{
     const da=done.has(a.id),db=done.has(b.id);
@@ -347,12 +461,17 @@ function render(){
   const extra=routeNote?'<br>'+esc(routeNote):'';
   $('info').innerHTML='Partida: '+esc(origin.label)+' · '+nd+'/'+items.length+' concluídas · '+new Set(items.map(i=>i.stop)).size+' paradas'+rtBadge+accWarn+extra;
   $('list').innerHTML=v.length?v.map(i=>{
-    const d=done.has(i.id),hv=i.kg>10,sx=i.svc==='SXP',isOrig=origin.id===i.id;
+    const d=done.has(i.id),hv=i.hasKg&&i.kg>10,sx=i.svc==='SXP',isOrig=origin.id===i.id;
+    const tags=[];
+    if(i.folha)tags.push(`<span class="t ex">Folha ${esc(i.folha)}</span>`);
+    if(i.hasKg)tags.push(`<span class="t${hv?' hv':''}">${hv?'⚠ ':''}${fmt(i.kg)} kg</span>`);
+    if(i.svc)tags.push(`<span class="t ${sx?'sx':'ex'}">${esc(i.svc)}</span>`);
+    if(i.awb)tags.push(`<span class="t">${esc(i.awb)}</span>`);
     return `<div class="card${sx?' sxp':''}${hv?' heavy':''}${d?' done':''}${isOrig?' origin':''}" data-id="${esc(i.id)}" title="Abrir rota no Google Maps">
 <div class="badge">${ord(i.stop)}</div>
 <div class="mid"><div class="nm">${esc(i.name)}</div>
 <div class="ad">${esc(i.street)}, ${esc(i.numTxt)}${i.bairro?' - '+esc(i.bairro):''}</div>
-<div class="tags"><span class="t${hv?' hv':''}">${hv?'⚠ ':''}${fmt(i.kg)} kg</span><span class="t ${sx?'sx':'ex'}">${i.svc}</span><span class="t">${esc(i.awb)}</span></div></div>
+${tags.length?`<div class="tags">${tags.join('')}</div>`:''}</div>
 <div class="rt"><div class="min">${isOrig?'Partida':i.min+' min'}</div><div class="km">${fmt(i.km)} km</div>
 <div class="mini"><button class="${isOrig?'on':''}" data-o="${esc(i.id)}" title="${isOrig?'Remover ponto de partida':'Usar como ponto de partida no app e no Google Maps'}">${isOrig?'✓ Partida':'Partir daqui'}</button><button class="chk" data-c="${esc(i.id)}" aria-label="Concluir">${d?'✓':'☐'}</button></div></div></div>`}).join(''):'<div id="empty">Nenhuma entrega encontrada.</div>';
 }
@@ -415,7 +534,11 @@ let dip=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
 $('inst').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('inst').hidden=true};
 window.addEventListener('appinstalled',()=>{$('inst').hidden=true});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload()}});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})});
+}
 </script>
 </body>
 </html>
