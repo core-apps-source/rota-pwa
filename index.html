@@ -31,7 +31,21 @@ button,select,input{font:inherit;color:var(--tx)}
 .btn.pri{background:var(--pr);color:#fff;border-color:var(--pr)}
 input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;min-width:0;color:var(--tx)}
 input[type=search]{flex:1}
-#info{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.4}
+#info{font-size:12px;color:var(--mu);line-height:1.4;flex:1;min-width:0}
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ring{position:relative;width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4.5}
+.ring .rk{stroke:var(--bd)}
+.ring .rf{stroke:var(--pr);stroke-linecap:round;transition:stroke-dashoffset .35s ease,stroke .3s ease}
+.ring.done-all .rf{stroke:var(--ok)}
+.ring-txt{position:absolute;font-size:11px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
+.ring.done-all .ring-txt{color:var(--ok)}
+.ocr-box{border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px}
+.ocr-box[hidden]{display:none}
+.ocr-box img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}
+.ocr-bar{height:6px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:6px}
+.ocr-bar div{height:100%;width:0%;background:var(--pr);transition:width .2s ease}
 .badge-rt{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:600;margin-left:4px;vertical-align:middle}
 .badge-rt.real{background:#dcfce7;color:#166534}
 .badge-rt.off{background:var(--sxb);color:var(--sx)}
@@ -81,7 +95,16 @@ textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:ver
     <input type="text" id="origIn" style="flex:1" placeholder="Digite o endereço de partida">
     <button class="btn pri" id="origSet">Definir partida</button>
   </div>
-  <div id="info"></div>
+  <div class="prog-wrap">
+    <div class="ring" id="ringBox" title="Progresso de conclusão da rota">
+      <svg viewBox="0 0 46 46" aria-hidden="true">
+        <circle class="rk" cx="23" cy="23" r="19"></circle>
+        <circle class="rf" id="ringArc" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+      </svg>
+      <span class="ring-txt" id="ringPct">0%</span>
+    </div>
+    <div id="info"></div>
+  </div>
   <div class="row">
     <button class="btn on" id="sList">Ordem da lista</button>
     <button class="btn" id="sTime">Menor tempo</button>
@@ -98,7 +121,20 @@ textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:ver
 
 <div id="modal"><div class="sheet">
   <b>Adicionar Romaneio</b>
-  <p>Cole a tabela direto da planilha/PDF (Parada &nbsp; Nº Folha &nbsp; Endereço / Bairro &nbsp; Destinatário) ou uma entrega por linha com | (Nome | Rua X, 123 - Bairro | 5,2 kg | EXP | AWB).</p>
+  <p>Tire uma foto da folha impressa, escolha imagens da galeria ou cole a tabela/texto abaixo.</p>
+  <div class="row" style="margin-top:2px;flex-wrap:wrap">
+    <button type="button" class="btn pri" id="btnCam">📷 Tirar foto do romaneio</button>
+    <button type="button" class="btn" id="btnGal">🖼 Galeria / Fotos</button>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+    <input type="file" id="galIn" accept="image/*" multiple hidden>
+  </div>
+  <div class="ocr-box" id="ocrBox" hidden>
+    <img id="ocrThumb" alt="Foto do romaneio">
+    <div style="flex:1;min-width:0">
+      <div id="ocrTxt" style="font-size:12px;font-weight:600">Preparando leitura…</div>
+      <div class="ocr-bar"><div id="ocrFill"></div></div>
+    </div>
+  </div>
   <label style="font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px">Cidade / UF padrão (usada no Google Maps quando o endereço não informar cidade)
     <input type="text" id="mCity" placeholder="Ex.: São Paulo - SP (vazio = não adicionar)">
   </label>
@@ -567,11 +603,17 @@ function render(){
     return (i.name+' '+i.street+' '+i.bairro+' '+i.awb+' '+(i.folha?'folha '+i.folha+' f'+i.folha:'')).toLowerCase().includes(q);
   });
   const nd=items.filter(i=>done.has(i.id)).length;
+  const tot=items.length;
+  const pct=!tot?0:(nd===tot?100:(nd>0?Math.min(99,Math.max(1,Math.round(nd/tot*100))):0));
+  const circ=119.38;
+  $('ringArc').style.strokeDashoffset=(circ-(circ*pct/100)).toFixed(2);
+  $('ringPct').textContent=pct+'%';
+  $('ringBox').classList.toggle('done-all',pct===100);
   const rtBadge=routeState==='real'?'<span class="badge-rt real">Rota real</span>':routeState==='loading'?'<span class="badge-rt off">Calculando rota real…</span>':routeState==='offline'?'<span class="badge-rt off">Estimativa offline</span>':'';
   const accWarn=origin.source==='gps'&&origin.acc>150?'<br>⚠ GPS aproximado (±'+(origin.acc>=1000?(origin.acc/1000).toFixed(1).replace('.',',')+' km':origin.acc+' m')+'). Digite seu endereço acima para precisão exata.':'';
   const filtInfo=selBairro?' · Filtro: <b>'+esc(selBairro)+(selStreet?' / '+esc(selStreet):'')+'</b> ('+v.length+')':'';
   const extra=routeNote?'<br>'+esc(routeNote):'';
-  $('info').innerHTML='Partida: '+esc(origin.label)+' · '+nd+'/'+items.length+' concluídas · '+new Set(items.map(i=>i.stop)).size+' paradas'+filtInfo+rtBadge+accWarn+extra;
+  $('info').innerHTML='Partida: '+esc(origin.label)+' · '+nd+'/'+tot+' concluídas · '+new Set(items.map(i=>i.stop)).size+' paradas'+filtInfo+rtBadge+accWarn+extra;
   if(!v.length){$('list').innerHTML='<div id="empty">Nenhuma entrega encontrada.</div>';return}
   if(selBairro){
     const groups=new Map();
@@ -657,9 +699,163 @@ $('add').onclick=()=>{mm('');$('mCity').value=city;M.classList.add('show')};
 $('mClose').onclick=()=>M.classList.remove('show');
 M.onclick=e=>{if(e.target===M)M.classList.remove('show')};
 function apply(r,msg){raw=r;sv('rota_raw',r);build();refreshRoutes();mm(msg)}
-$('mAdd').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Nenhuma linha válida encontrada.');return}apply(raw+'\n'+t,n+' entregas adicionadas.');$('ta').value=''};
-$('mRep').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Cole ao menos uma linha válida.');return}done=new Set();sv('rota_done',[]);apply(t,'Lista substituída: '+n+' entregas.');$('ta').value=''};
-$('mReset').onclick=()=>{done=new Set();sv('rota_done',[]);city=DEF_CITY;sv('rota_city',city);$('mCity').value=city;origin={...DEF_ORIGIN};sv('rota_origin',null);$('origIn').value='';routeNote='';apply(DEF,'Romaneio padrão restaurado.')};
+$('mAdd').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Nenhuma linha válida encontrada.');return}apply(raw+'\n'+t,n+' entregas adicionadas.');$('ta').value='';$('ocrBox').hidden=true};
+$('mRep').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Cole ou fotografe ao menos uma linha válida.');return}done=new Set();sv('rota_done',[]);apply(t,'Lista substituída: '+n+' entregas.');$('ta').value='';$('ocrBox').hidden=true};
+$('mReset').onclick=()=>{done=new Set();sv('rota_done',[]);city=DEF_CITY;sv('rota_city',city);$('mCity').value=city;origin={...DEF_ORIGIN};sv('rota_origin',null);$('origIn').value='';routeNote='';$('ocrBox').hidden=true;apply(DEF,'Romaneio padrão restaurado.')};
+
+const KNOWN_BAIRROS=['Vila Nova Conceição','Vila Brasílio Machado','Vila Santa Catarina','Chácara Santo Antônio','Alto de Pinheiros','Alto da Boa Vista','Planalto Paulista','Cerqueira César','Vila Clementino','Jardim Paulista','Parque Bristol','Granja Julieta','Cidade Jardim','Campo Grande','Cidade Dutra','Capão Redondo','Jardim Europa','Vila Mariana','Vila Olímpia','Vila Arriete','Vila Andrade','Vila Mascote','Indianópolis','Mirandópolis','Higienópolis','Santo Amaro','Campo Limpo','Rio Pequeno','Real Parque','Itaim Bibi','Jardim Juá','Jardim Jua','Bela Vista','Campo Belo','Consolação','Interlagos','Vila Sônia','Pinheiros','Jabaquara','Liberdade','Ipiranga','Aclimação','Brooklin','Perdizes','Morumbi','Paraíso','Socorro','Santana','Tatuapé','Butantã','Cambuci','Jaguaré','Panamby','Grajaú','Centro','Saúde','Moema','Mooca','Lapa'];
+function stripAcc(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function splitBairroAndName(afterSlash){
+  const s=afterSlash.trim();
+  if(!s)return['',''];
+  const sNorm=stripAcc(s);
+  for(const kb of KNOWN_BAIRROS){
+    const kNorm=stripAcc(kb);
+    if(sNorm===kNorm)return[kb,''];
+    if(sNorm.startsWith(kNorm+' '))return[kb,s.slice(kb.length).trim()];
+  }
+  if(/^itaim\s+\S/i.test(s))return['Itaim Bibi',s.replace(/^itaim\s+/i,'').trim()];
+  if(/^i\s+\S/i.test(s))return['Itaim Bibi',s.replace(/^i\s+/i,'').trim()];
+  const mMulti=s.match(/^((?:Vila|Jardim|Jd\.?|Parque|Pq\.?|Ch[áa]cara|Cidade|Alto|S[ãa]o|Santa|Santo|Nova|Novo)\s+(?:(?:da|de|do|das|dos)\s+)?\S+)\s+(.+)$/i);
+  if(mMulti)return[mMulti[1].trim(),mMulti[2].trim()];
+  const mOne=s.match(/^(\S+)\s+(.+)$/);
+  if(mOne)return[mOne[1].trim(),mOne[2].trim()];
+  return[s,''];
+}
+function ocrToRomaneioLines(text){
+  const rawL=text.split(/\r?\n/).map(s=>s.replace(/[|¦]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out=[];
+  const stRe=/^(?:(\d{1,3})\s+)?(?:(\d{1,4})\s+)?((?:Rua|R\.|Avenida|Av\.|Alameda|Al\.|Pra[çc]a|P[çc]\.|Travessa|Tv\.|Estrada|Est\.|Rodovia|Rod\.|Largo|Viela)\s+.+)$/i;
+  for(let k=0;k<rawL.length;k++){
+    const line=rawL[k];
+    if(/^(?:parada\b|n[º°o]?\s*folha|romaneio\b|p[áa]gina\b|total\b)/i.test(line))continue;
+    const m=line.match(stRe);
+    if(!m)continue;
+    const stop=m[1]||'', folha=m[2]||'';
+    let rest=m[3].replace(/^R\.\s*/i,'Rua ').replace(/^Av\.\s*/i,'Avenida ').replace(/^Al\.\s*/i,'Alameda ').replace(/^P[çc]\.\s*/i,'Praça ').replace(/^Tv\.\s*/i,'Travessa ');
+    let addrLeft='', bairro='', name='';
+    const [spLeft,spRight]=splitAddrBairro(rest);
+    if(spRight&&rest.includes('/')){
+      addrLeft=spLeft;
+      [bairro,name]=splitBairroAndName(spRight);
+    }else{
+      const mNoSlash=rest.match(/^(.+?,\s*(?:AP(?:TO)?\s*[0-9A-Z]+|\d+[A-Za-z]?(?:\s+[A-Za-z])?(?:\s*\([^)]*\))?))\s+(.+)$/i);
+      if(mNoSlash){addrLeft=mNoSlash[1].trim();name=mNoSlash[2].trim()}
+      else addrLeft=rest.trim();
+    }
+    if(!name&&k+1<rawL.length&&!stRe.test(rawL[k+1])&&!/^\d/.test(rawL[k+1])&&rawL[k+1].length<=40){
+      name=rawL[++k].trim();
+    }
+    const addrFull=addrLeft+(bairro?' / '+bairro:'');
+    if(stop&&folha)out.push(`${stop}\t${folha}\t${addrFull}\t${name||'Destinatário'}`);
+    else if(stop)out.push(`${stop}\t1\t${addrFull}\t${name||'Destinatário'}`);
+    else out.push(`${name||'Destinatário'} | ${addrLeft}${bairro?' - '+bairro:''}`);
+  }
+  return out;
+}
+let tessPromise=null, ocrWorker=null;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(tessPromise)return tessPromise;
+  tessPromise=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload=()=>res(window.Tesseract);
+    s.onerror=()=>{tessPromise=null;rej(new Error('Sem conexão para carregar o leitor de fotos (OCR).'))};
+    document.head.appendChild(s);
+  });
+  return tessPromise;
+}
+function prepImageForOcr(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    $('ocrThumb').src=url;
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+      const maxD=Math.max(w,h);
+      const scale=maxD>2400?(2400/maxD):(maxD<1000?1.5:1);
+      w=Math.round(w*scale);h=Math.round(h*scale);
+      const cv=document.createElement('canvas');
+      cv.width=w;cv.height=h;
+      const ctx=cv.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      try{
+        const id=ctx.getImageData(0,0,w,h), d=id.data;
+        let min=255,max=0;
+        for(let i=0;i<d.length;i+=16){
+          const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+          if(g<min)min=g;if(g>max)max=g;
+        }
+        const span=Math.max(40,max-min);
+        for(let i=0;i<d.length;i+=4){
+          let g=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]-min)*255/span;
+          g=g<0?0:(g>255?255:g);
+          d[i]=d[i+1]=d[i+2]=g;
+        }
+        ctx.putImageData(id,0,0);
+      }catch(e){}
+      res(cv);
+    };
+    img.onerror=()=>rej(new Error('Não foi possível abrir a imagem selecionada.'));
+    img.src=url;
+  });
+}
+async function handleOcrFiles(fileList){
+  const files=[...(fileList||[])].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|bmp)$/i.test(f.name));
+  if(!files.length)return;
+  $('ocrBox').hidden=false;
+  $('ocrFill').style.width='5%';
+  $('ocrTxt').textContent='Carregando leitor de imagem (OCR)…';
+  mm('');
+  try{
+    const Tess=await loadTesseract();
+    if(!ocrWorker){
+      ocrWorker=await Tess.createWorker('por',1,{
+        logger:m=>{
+          if(typeof m.progress==='number'){
+            const p=Math.round(m.progress*100);
+            $('ocrFill').style.width=p+'%';
+            if(m.status==='recognizing text')$('ocrTxt').textContent='Lendo foto do romaneio… '+p+'%';
+          }
+        }
+      });
+    }
+    let totalFound=0;
+    const allLines=[];
+    for(let idx=0;idx<files.length;idx++){
+      $('ocrTxt').textContent=`Processando foto ${idx+1} de ${files.length}…`;
+      $('ocrFill').style.width='10%';
+      const cv=await prepImageForOcr(files[idx]);
+      const ret=await ocrWorker.recognize(cv);
+      const parsedLines=ocrToRomaneioLines(ret.data.text||'');
+      if(parsedLines.length){
+        allLines.push(...parsedLines);
+        totalFound+=parsedLines.length;
+      }else if((ret.data.text||'').trim()){
+        allLines.push((ret.data.text||'').trim());
+      }
+    }
+    $('ocrFill').style.width='100%';
+    if(allLines.length){
+      $('ta').value=($('ta').value.trim()?$('ta').value.trim()+'\n':'')+allLines.join('\n');
+    }
+    if(totalFound>0){
+      $('ocrTxt').textContent=`✓ ${totalFound} ${totalFound===1?'entrega identificada':'entregas identificadas'} na foto!`;
+      mm(`Confira as linhas lidas abaixo e toque em "Substituir lista" ou "Adicionar à lista".`);
+    }else{
+      $('ocrTxt').textContent='Texto bruto extraído — ajuste se necessário.';
+      mm('Não identificamos colunas padrão automaticamente. Tire uma foto mais próxima e nítida da folha ou ajuste o texto abaixo.');
+    }
+  }catch(err){
+    $('ocrTxt').textContent='Erro ao ler a foto.';
+    mm(err.message||'Falha ao processar a foto do romaneio.');
+  }
+}
+$('btnCam').onclick=()=>$('camIn').click();
+$('btnGal').onclick=()=>$('galIn').click();
+$('camIn').onchange=e=>{handleOcrFiles(e.target.files);e.target.value=''};
+$('galIn').onchange=e=>{handleOcrFiles(e.target.files);e.target.value=''};
 if(origin.source==='manual'&&origin.addr)$('origIn').value=origin.addr;
 build();refreshRoutes();
 let dip=null;
