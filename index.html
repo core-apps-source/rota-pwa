@@ -102,7 +102,9 @@ textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:ver
 
 <script>
 const ST={'rua teodoro sampaio':[-23.56106,-46.68348],'avenida nove de julho':[-23.57232,-46.66495],'rua bandeira paulista':[-23.58617,-46.67514],'rua japão':[-23.57853,-46.67358],'rua jerônimo da veiga':[-23.5819,-46.6775],'rua campos bicudo':[-23.58163,-46.68227],'rua manuel guedes':[-23.58055,-46.68019],'rua victor malzoni':[-23.5863,-46.68178],'rua iguatemi':[-23.58514,-46.68204],'rua da mata':[-23.58009,-46.67598],'rua jesuíno arruda':[-23.58202,-46.6745],'rua professor carlos de carvalho':[-23.5833,-46.68018],'rua aracari':[-23.58341,-46.68528],'rua araçari':[-23.58341,-46.68528],'rua pedroso alvarenga':[-23.58027,-46.67262],'rua pais de araújo':[-23.5836,-46.68128],'rua tabapuã':[-23.58352,-46.67723],'rua joaquim floriano':[-23.58501,-46.67613],'rua professor tamandaré toledo':[-23.58353,-46.67488],'rua antônio felício':[-23.5789,-46.67439],'rua urimonduba':[-23.57823,-46.67269],'rua doutor renato paes de barros':[-23.58027,-46.67481],'rua itacema':[-23.57888,-46.67104],'rua brasília':[-23.58305,-46.6723],'rua joão cachoeira':[-23.5879,-46.67679],'rua clodomiro amazonas':[-23.58539,-46.67978],'avenida horácio lafer':[-23.58879,-46.68729],'rua viradouro':[-23.58534,-46.68074],'rua leopoldo couto magalhães júnior':[-23.58744,-46.67948],'rua iara':[-23.58525,-46.6737],'rua luís dias':[-23.58848,-46.67785],'rua manuel da nóbrega':[-23.5726,-46.65237],'rua topázio':[-23.57632,-46.63513],'rua apeu':[-23.6129,-46.61146],'rua apeú':[-23.6129,-46.61146],'rua doutor zito':[-23.65125,-46.61098],'avenida engenheiro armando de arruda pereira':[-23.66578,-46.63808],'rua franklin magalhães':[-23.65236,-46.65697],'rua daniel defoe':[-23.68209,-46.6831],'rua nova fátima':[-23.66601,-46.69152],'rua alberto luz':[-23.6792,-46.70548],'avenida mário lopes leão':[-23.65143,-46.71541]};
-const BAI={'Itaim Bibi':[-23.5860,-46.6790],'Jardim Europa':[-23.5820,-46.6780],'Vila Nova Conceição':[-23.5920,-46.6735],'Pinheiros':[-23.5615,-46.6850],'Jardim Paulista':[-23.5720,-46.6650],'Paraíso':[-23.5730,-46.6480],'Vila Mariana':[-23.5830,-46.6380],'Vila Brasílio Machado':[-23.6130,-46.6115],'Parque Bristol':[-23.6440,-46.6085],'Vila Santa Catarina':[-23.6525,-46.6570],'Vila Arriete':[-23.6820,-46.6830],'Jardim Jua':[-23.6660,-46.6915],'Socorro':[-23.6790,-46.7055],'Santo Amaro':[-23.6515,-46.7155]};
+const DOORS={"rua teodoro sampaio|1424":[-23.561063,-46.683478,"05406-100"],"avenida nove de julho|9":[-23.558045,-46.653506,"01312-000"],"avenida nove de julho|62":[-23.558048,-46.65351,"01312-000"],"avenida nove de julho|5483":[-23.580094,-46.677382,"01407-200"],"rua bandeira paulista|292":[-23.58162,-46.676182,"04532-010"],"rua bandeira paulista|555":[-23.584146,-46.67606,"04532-011"],"rua japão|33":[-23.577941,-46.67385,"04530-070"],"rua japão|63":[-23.578321,-46.673724,"04530-070"],"rua jerônimo da veiga|220":[-23.581478,-46.681022,"04536-000"],"rua campos bicudo|174":[-23.581263,-46.682493,"04536-010"],"rua manuel guedes|139":[-23.581771,-46.67989,"04536-070"],"rua victor malzoni|21":[-23.586074,-46.681302,"01451-015"],"rua iguatemi|151":[-23.585312,-46.682318,"01451-010"],"rua da mata|173":[-23.580515,-46.675855,"04531-020"],"rua jesuíno arruda|445":[-23.582173,-46.674613,"04532-081"],"rua professor carlos de carvalho|114":[-23.583314,-46.679955,"04531-936"],"rua aracari|177":[-23.583338,-46.685266,"01453-020"],"rua araçari|177":[-23.583338,-46.685266,"01453-020"],"rua pedroso alvarenga|61":[-23.579835,-46.67093,"04531-010"],"rua pedroso alvarenga|100":[-23.579829,-46.671353,"04531-000"],"rua pedroso alvarenga|116":[-23.579871,-46.671501,"04531-000"],"rua pedroso alvarenga|217":[-23.580744,-46.67262,"04531-010"],"rua pedroso alvarenga|1004":[-23.582216,-46.68017,"04531-004"],"rua pedroso alvarenga|1254":[-23.582622,-46.682417,"04531-911"],"rua pais de araújo|90":[-23.583857,-46.681093,"04531-090"],"rua pais de araújo|119":[-23.583549,-46.681367,"04531-090"],"rua pais de araújo|138":[-23.583151,-46.681279,"04531-090"],"rua tabapuã|240":[-23.582377,-46.673003,"04533-000"],"rua tabapuã|422":[-23.582627,-46.674812,"04533-001"],"rua tabapuã|680":[-23.583492,-46.67716,"04533-002"],"rua tabapuã|703":[-23.583506,-46.677296,"04533-002"],"rua tabapuã|1554":[-23.584558,-46.68558,"04533-005"],"rua tabapuã|1555":[-23.585358,-46.68564,"04533-014"],"rua tabapuã|1590":[-23.58566,-46.68605,"04533-005"],"rua joaquim floriano|636":[-23.5851,-46.676452,"04534-002"],"rua joaquim floriano|913":[-23.586023,-46.6787,"04534-013"],"rua professor tamandaré toledo|64":[-23.583437,-46.674478,"04532-020"],"rua professor tamandaré toledo|104":[-23.583456,-46.674955,"04532-020"],"rua antônio felício|112":[-23.579039,-46.674595,"04530-060"],"rua urimonduba|144":[-23.579025,-46.672621,"04530-080"],"rua urimonduba|195":[-23.579066,-46.672523,"04530-080"],"rua doutor renato paes de barros|102":[-23.579199,-46.675214,"04530-000"],"rua doutor renato paes de barros|188":[-23.579806,-46.675001,"04530-000"],"rua itacema|275":[-23.579603,-46.673642,"04530-051"],"rua brasília|62":[-23.582853,-46.672517,"04534-040"],"rua brasília|120":[-23.583563,-46.672175,"04534-040"],"rua joão cachoeira|811":[-23.587266,-46.677144,"04535-012"],"rua joão cachoeira|892":[-23.587872,-46.676705,"04535-003"],"rua clodomiro amazonas|120":[-23.585414,-46.68015,"04537-000"],"avenida horácio lafer|120":[-23.587173,-46.680211,"04538-081"],"avenida horácio lafer|383":[-23.587776,-46.683183,"04538-082"],"rua viradouro|97":[-23.5853,-46.680742,"04538-110"],"rua viradouro|120":[-23.585563,-46.680802,"04538-110"],"rua leopoldo couto magalhães júnior|110":[-23.586273,-46.674019,"04542-000"],"rua leopoldo couto magalhães júnior|172":[-23.586621,-46.674812,"04542-000"],"rua leopoldo couto magalhães júnior|700":[-23.587473,-46.67966,"04542-000"],"rua leopoldo couto magalhães júnior|1337":[-23.589348,-46.685666,"04542-012"],"rua iara|84":[-23.585166,-46.674118,"04542-030"],"rua iara|122":[-23.585402,-46.674351,"04542-030"],"rua iara|123":[-23.585546,-46.674514,"04542-030"],"rua luís dias|85":[-23.588342,-46.67779,"04542-080"],"rua manuel da nóbrega|646":[-23.572609,-46.65228,"04001-081"],"rua topázio|701":[-23.576307,-46.635065,"04105-063"],"rua apeu|87":[-23.612939,-46.609647,"04288-150"],"rua apeú|87":[-23.612939,-46.609647,"04288-150"],"rua doutor zito|14":[-23.651407,-46.611701,"04193-180"],"avenida engenheiro armando de arruda pereira|188":[-23.636798,-46.641413,"04308-000"],"rua franklin magalhães|280":[-23.650598,-46.655081,"04374-000"],"rua daniel defoe|398":[-23.683592,-46.68569,"04445-080"],"rua nova fátima|140":[-23.666176,-46.691721,"04688-040"],"rua alberto luz|191":[-23.678901,-46.704741,"04767-060"],"avenida mário lopes leão|1350":[-23.652921,-46.718838,"04754-010"]};
+const STREET_FIX={'rua aracari':'Rua Araçari','rua apeu':'Rua Apeú'};
+const BAI={'Itaim Bibi':[-23.5860,-46.6790],'Jardim Europa':[-23.5820,-46.6780],'Vila Nova Conceição':[-23.5920,-46.6735],'Pinheiros':[-23.5615,-46.6850],'Jardim Paulista':[-23.5720,-46.6650],'Bela Vista':[-23.5580,-46.6535],'Paraíso':[-23.5730,-46.6480],'Vila Mariana':[-23.5830,-46.6380],'Vila Brasílio Machado':[-23.6130,-46.6115],'Parque Bristol':[-23.6440,-46.6085],'Jabaquara':[-23.6370,-46.6415],'Vila Santa Catarina':[-23.6525,-46.6570],'Vila Arriete':[-23.6820,-46.6830],'Jardim Jua':[-23.6660,-46.6915],'Jardim Juá':[-23.6660,-46.6915],'Socorro':[-23.6790,-46.7055],'Santo Amaro':[-23.6515,-46.7155]};
 const DEF=`1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS
 2	1	Avenida Nove De Julho, 9 / Jardim Paulista	FELIPE HAM
 2	78	Avenida Nove De Julho, 62 / Jardim Paulista	Eduardo te
@@ -310,33 +312,59 @@ function parse(text){
     const street=streetPart.replace(/\s*\(.*?\)\s*/g,'').trim();
     let bairro=right||'';
     if(bairro==='Itaim'||bairro==='I')bairro='Itaim Bibi';
+    if(/^jardim jua$/i.test(bairro))bairro='Jardim Juá';
     const isFloor=/^\d+\s*[º°o]?\s*(andar|piso)\b/i.test(numTxt);
     const numMatch=!isFloor&&numTxt.match(/^(\d+[a-zA-Z]?)(?:\b|$)/);
     const num=numMatch?parseInt(numMatch[1],10):Infinity;
     const mapNum=numMatch?numMatch[1]:'';
+    const hasNum=Boolean(numMatch);
+    let mapBairro='';
+    if(street.toLowerCase()==='avenida nove de julho'&&hasNum&&num<1300&&/^jardim paulista$/i.test(bairro)){
+      mapBairro='Bela Vista';
+    }
+    if(street.toLowerCase()==='avenida engenheiro armando de arruda pereira'&&!bairro&&hasNum&&num<=940){
+      bairro='Jabaquara';
+    }
+    const door=hasNum?DOORS[street.toLowerCase()+'|'+mapNum]:null;
+    const cep=door?door[2]:'';
     const kg=hasKg?(parseFloat(kgTxt.replace(',','.'))||0):0;
     const svc=/SXP/i.test(svcTxt)?'SXP':(hasSvc?'EXP':'');
-    out.push({row,expStop,folha,name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,kg,hasKg,svc,hasSvc,awb:awb.replace(/^AWB:\s*/i,''),hasNum:Boolean(numMatch)});
+    out.push({row,expStop,folha,name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,mapBairro,cep,door,kg,hasKg,svc,hasSvc,awb:awb.replace(/^AWB:\s*/i,''),hasNum});
   });
   return out;
 }
 function mapsAddr(i){
-  const parts=[i.street];
-  if(i.hasNum)parts.push(i.mapNum);
-  if(i.bairro)parts.push(i.bairro);
-  const hasCity=/(?:,\s*[^,]+|\s+[–-]\s+[A-Z]{2}\b|\/[A-Z]{2}\b)/.test(i.bairro);
+  const st=STREET_FIX[i.street.toLowerCase()]||i.street;
+  let head=st+(i.hasNum?', '+i.mapNum:'');
+  const b=i.mapBairro||i.bairro;
+  if(b)head+=' - '+b;
+  const parts=[head];
+  const hasCity=/(?:,\s*[^,]+|\s+[–-]\s+[A-Z]{2}\b|\/[A-Z]{2}\b)/.test(b);
   const c=(city||'').trim();
   if(c&&!hasCity)parts.push(c);
+  if(i.cep)parts.push(i.cep);
+  if(c&&!hasCity&&!/brasil/i.test(c))parts.push('Brasil');
   return parts.join(', ');
 }
-function mapsUrl(i){
-  const params=new URLSearchParams({api:'1',destination:mapsAddr(i),travelmode:'driving'});
+function applyOriginParam(params,i){
   if((origin.source==='manual'||(origin.source==='stop'&&origin.id!==i.id))&&origin.addr){
     params.set('origin',origin.addr);
   }else if(origin.source==='gps'){
     params.set('origin',origin.lat+','+origin.lng);
   }
+}
+function mapsUrl(i){
+  const params=new URLSearchParams({api:'1',destination:mapsAddr(i),travelmode:'driving'});
+  applyOriginParam(params,i);
   return 'https://www.google.com/maps/dir/?'+params.toString();
+}
+function mapsPinUrl(i){
+  const params=new URLSearchParams({api:'1',destination:i.lat.toFixed(6)+','+i.lng.toFixed(6),travelmode:'driving'});
+  applyOriginParam(params,i);
+  return 'https://www.google.com/maps/dir/?'+params.toString();
+}
+function wazeUrl(i){
+  return 'https://waze.com/ul?q='+encodeURIComponent(mapsAddr(i))+'&navigate=yes';
 }
 function build(){
   items=parse(raw);
@@ -353,16 +381,20 @@ function build(){
   items.forEach((i,k)=>{
     i.stop=i.expStop||(order.indexOf(i.street.toLowerCase())+1);
     i.id=(i.folha?'F'+i.folha:i.awb||'S'+i.stop)+'#'+k;
-    const gKey=mapsAddr(i).toLowerCase();
-    const cached=geoCache[gKey];
-    const stCoord=ST[i.street.toLowerCase()];
-    if(cached){i.lat=cached.lat;i.lng=cached.lng;i.approx=false}
-    else{
-      let b=stCoord||BAI[i.bairro]||BAI['Itaim Bibi'];
-      i.approx=!stCoord;
-      if(!stCoord){const h=hash(i.street);b=[b[0]+((h%60)-30)/10000,b[1]+(((h>>6)%60)-30)/10000]}
-      const off=i.hasNum?(i.num%1200)/1200*0.0012:0;
-      i.lat=b[0];i.lng=b[1]+off;
+    if(i.door){
+      i.lat=i.door[0];i.lng=i.door[1];i.approx=false;
+    }else{
+      const gKey=mapsAddr(i).toLowerCase();
+      const cached=geoCache[gKey];
+      const stCoord=ST[i.street.toLowerCase()];
+      if(cached){i.lat=cached.lat;i.lng=cached.lng;i.approx=false}
+      else{
+        let b=stCoord||BAI[i.bairro]||BAI['Itaim Bibi'];
+        i.approx=!stCoord;
+        if(!stCoord){const h=hash(i.street);b=[b[0]+((h%60)-30)/10000,b[1]+(((h>>6)%60)-30)/10000]}
+        const off=i.hasNum?(i.num%1200)/1200*0.0012:0;
+        i.lat=b[0];i.lng=b[1]+off;
+      }
     }
   });
   items.sort((a,b)=>a.stop-b.stop||a.num-b.num||a.row-b.row);
@@ -464,20 +496,25 @@ function render(){
     const d=done.has(i.id),hv=i.hasKg&&i.kg>10,sx=i.svc==='SXP',isOrig=origin.id===i.id;
     const tags=[];
     if(i.folha)tags.push(`<span class="t ex">Folha ${esc(i.folha)}</span>`);
+    if(i.cep)tags.push(`<span class="t">CEP ${esc(i.cep)}</span>`);
+    if(!i.hasNum)tags.push(`<span class="t hv">⚠ Sem nº predial na folha</span>`);
+    if(i.mapBairro)tags.push(`<span class="t sx">Nº fica na ${esc(i.mapBairro)}</span>`);
     if(i.hasKg)tags.push(`<span class="t${hv?' hv':''}">${hv?'⚠ ':''}${fmt(i.kg)} kg</span>`);
     if(i.svc)tags.push(`<span class="t ${sx?'sx':'ex'}">${esc(i.svc)}</span>`);
     if(i.awb)tags.push(`<span class="t">${esc(i.awb)}</span>`);
-    return `<div class="card${sx?' sxp':''}${hv?' heavy':''}${d?' done':''}${isOrig?' origin':''}" data-id="${esc(i.id)}" title="Abrir rota no Google Maps">
+    return `<div class="card${sx?' sxp':''}${hv?' heavy':''}${d?' done':''}${isOrig?' origin':''}" data-id="${esc(i.id)}" title="Abrir endereço com CEP no Google Maps">
 <div class="badge">${ord(i.stop)}</div>
 <div class="mid"><div class="nm">${esc(i.name)}</div>
-<div class="ad">${esc(i.street)}, ${esc(i.numTxt)}${i.bairro?' - '+esc(i.bairro):''}</div>
+<div class="ad">${esc(STREET_FIX[i.street.toLowerCase()]||i.street)}, ${esc(i.numTxt)}${i.bairro?' - '+esc(i.bairro):''}</div>
 ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}</div>
 <div class="rt"><div class="min">${isOrig?'Partida':i.min+' min'}</div><div class="km">${fmt(i.km)} km</div>
-<div class="mini"><button class="${isOrig?'on':''}" data-o="${esc(i.id)}" title="${isOrig?'Remover ponto de partida':'Usar como ponto de partida no app e no Google Maps'}">${isOrig?'✓ Partida':'Partir daqui'}</button><button class="chk" data-c="${esc(i.id)}" aria-label="Concluir">${d?'✓':'☐'}</button></div></div></div>`}).join(''):'<div id="empty">Nenhuma entrega encontrada.</div>';
+<div class="mini"><button data-p="${esc(i.id)}" title="Abrir pino exato (GPS) no Google Maps sem nome de comércio">📍</button><button data-w="${esc(i.id)}" title="Abrir rota no Waze">Waze</button><button class="${isOrig?'on':''}" data-o="${esc(i.id)}" title="${isOrig?'Remover ponto de partida':'Usar como ponto de partida'}">${isOrig?'✓':'Partir'}</button><button class="chk" data-c="${esc(i.id)}" aria-label="Concluir">${d?'✓':'☐'}</button></div></div></div>`}).join(''):'<div id="empty">Nenhuma entrega encontrada.</div>';
 }
 $('list').addEventListener('click',e=>{
-  const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]');
+  const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),p=e.target.closest('[data-p]'),wz=e.target.closest('[data-w]');
   if(c){e.stopPropagation();const id=c.dataset.c;done.has(id)?done.delete(id):done.add(id);sv('rota_done',[...done]);render();return}
+  if(p){e.stopPropagation();const i=items.find(x=>x.id===p.dataset.p);window.open(mapsPinUrl(i),'_blank','noopener');return}
+  if(wz){e.stopPropagation();const i=items.find(x=>x.id===wz.dataset.w);window.open(wazeUrl(i),'_blank','noopener');return}
   if(o){e.stopPropagation();const id=o.dataset.o;if(origin.id===id){origin={...DEF_ORIGIN}}else{const i=items.find(x=>x.id===id);origin={lat:i.lat,lng:i.lng,label:ord(i.stop)+' · '+i.street+', '+i.numTxt,id:i.id,source:'stop',addr:mapsAddr(i),acc:0};$('origIn').value=''}sv('rota_origin',null);refreshRoutes();return}
   const card=e.target.closest('.card');if(!card)return;
   const i=items.find(x=>x.id===card.dataset.id);
