@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rota Last-Mile</title>
-<meta name="claude:search" content="Aplicativo de roteirização de entregas last-mile em estilo Spoke ou Circuit. Lista de paradas agrupadas por rua, com tempo estimado e distância a partir da localização atual, filtros por peso e busca, marcação de concluídas e abertura no Google Maps. Funciona offline no navegador.">
+<meta name="description" content="Rota Last-Mile — gestão e roteirização de pacotes last-mile com Waze, Google Maps, filtro dinâmico por bairro, peso, tipo de pacote e leitura de romaneio por foto.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="tc" content="#2563eb">
@@ -12,116 +12,140 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Rota">
+<meta name="apple-mobile-web-app-title" content="Rota Last-Mile">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--bg:#f3f4f7;--bg2:none;--card:#fff;--tx:#14171f;--mu:#667085;--bd:#e4e7ec;--pr:#2563eb;--prt:#dbe7ff;--sx:#d97706;--sxb:#fff4e0;--hv:#dc2626;--hvb:#fde8e8;--ok:#16a34a;--bar:#fffffff0;
+:root{--bg:#f3f4f7;--bg2:none;--card:#fff;--tx:#14171f;--mu:#667085;--bd:#e4e7ec;--pr:#2563eb;--prt:#dbe7ff;--sx:#d97706;--sxb:#fff4e0;--hv:#dc2626;--hvb:#fde8e8;--ok:#16a34a;--okb:#dcfce7;--bar:#fffffff2;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="dark"]{--bg:#040812;--bg2:radial-gradient(120% 65% at 50% 0%,#0c1a36 0%,#050a16 52%,#020409 100%);--card:#0a1222;--tx:#edf2ff;--mu:#8ca2c8;--bd:#18294a;--pr:#4d8dff;--prt:#112344;--sx:#fbbf24;--sxb:#2b2108;--hv:#f87171;--hvb:#351318;--ok:#22c55e;--bar:#060c19ee;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#040812;--bg2:radial-gradient(120% 65% at 50% 0%,#0c1a36 0%,#050a16 52%,#020409 100%);--card:#0a1222;--tx:#edf2ff;--mu:#8ca2c8;--bd:#18294a;--pr:#4d8dff;--prt:#112344;--sx:#fbbf24;--sxb:#2b2108;--hv:#f87171;--hvb:#351318;--ok:#22c55e;--okb:#0f3923;--bar:#060c19f0;color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background-color:var(--bg);background-image:var(--bg2);background-attachment:fixed;color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:10px 12px;max-width:720px;margin:0 auto}
-.row{display:flex;gap:8px;align-items:center;margin-top:8px}
-h1{font-size:17px;margin:0;flex:1}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:10px 12px;max-width:720px;margin:0 auto}
+.row{display:flex;gap:6px;align-items:center;margin-top:8px}
+h1{font-size:17px;font-weight:800;margin:0;flex:1;letter-spacing:-.2px}
 button,select,input{font:inherit;color:var(--tx)}
-.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;cursor:pointer;white-space:nowrap}
-.btn.on{background:var(--pr);color:#fff;border-color:var(--pr)}
-.btn.pri{background:var(--pr);color:#fff;border-color:var(--pr)}
-input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;min-width:0;color:var(--tx)}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+.btn.pri{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;min-width:0;color:var(--tx);font-size:14px}
 input[type=search]{flex:1}
-#info{font-size:12px;color:var(--mu);line-height:1.4;flex:1;min-width:0}
-.prog-wrap{display:flex;align-items:center;gap:10px;margin-top:8px}
-.ring{position:relative;width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center}
-.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:4.5}
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.ring{position:relative;width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center}
+.ring svg{width:48px;height:48px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4.8}
 .ring .rk{stroke:var(--bd)}
 .ring .rf{stroke:var(--pr);stroke-linecap:round;transition:stroke-dashoffset .35s ease,stroke .3s ease}
 .ring.done-all .rf{stroke:var(--ok)}
 .ring-txt{position:absolute;font-size:11px;font-weight:800;color:var(--tx);letter-spacing:-.3px}
 .ring.done-all .ring-txt{color:var(--ok)}
+#info{font-size:12px;color:var(--mu);line-height:1.45;flex:1;min-width:0}
+.rem-main{font-size:14px;font-weight:800;color:var(--tx);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rem-pill{background:var(--prt);color:var(--pr);padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800}
+.rem-pill.ok{background:var(--okb);color:var(--ok)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap;flex:none;transition:background .15s,border-color .15s,opacity .15s}
+.chip.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:700}
+.chip.zero:not(.on){opacity:.6;border-color:var(--ok);color:var(--ok)}
+.grp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-top:6px;background:var(--prt);color:var(--pr);border:1px solid var(--bd);border-radius:11px;font-size:13px;font-weight:700}
+.grp-hd:first-child{margin-top:0}
+.grp-hd span{font-weight:600;font-size:12px;color:var(--mu)}
+main{max-width:720px;margin:0 auto;padding:10px 12px 44px;display:flex;flex-direction:column;gap:8px}
+.card{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--pr);border-radius:14px;padding:10px;cursor:pointer}
+.card.heavy{box-shadow:inset 0 0 0 2px var(--hv);border-left-color:var(--hv)}
+.card.done{opacity:.48;border-left-color:var(--ok)}.card.done .nm,.card.done .ad{text-decoration:line-through}
+.badge{min-width:50px;height:50px;border-radius:13px;background:var(--prt);color:var(--pr);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;line-height:1.05}
+.badge small{font-size:9px;font-weight:700;opacity:.8;text-transform:uppercase}
+.mid{flex:1;min-width:0}
+.nm{font-weight:700;font-size:15.5px;overflow-wrap:anywhere}
+.ad{color:var(--mu);font-size:13px;overflow-wrap:anywhere;margin-top:1px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.t{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);display:inline-flex;align-items:center;gap:3px}
+.t.pkg{background:var(--prt);color:var(--pr);border-color:var(--pr);font-weight:800}
+.t.add-t{border-style:dashed;cursor:pointer;color:var(--mu)}
+.t.wt{font-weight:700;color:var(--tx);background:var(--bg);cursor:pointer}
+.t.hv{background:var(--hv);color:#fff;border-color:var(--hv);font-weight:800;cursor:pointer}
+.t.sx{background:var(--sx);color:#1a1200;border-color:var(--sx);font-weight:700}
+.t.tp{font-weight:700;cursor:pointer;border-width:1px}
+.tp-amazon{background:#ff990024;color:#d97706;border-color:#ff990080}
+:root[data-theme="dark"] .tp-amazon{background:#ff99002e;color:#ffb84d;border-color:#ff990088}
+.tp-electrolux{background:#0284c720;color:#0369a1;border-color:#0284c770}
+:root[data-theme="dark"] .tp-electrolux{background:#0284c733;color:#7dd3fc;border-color:#38bdf877}
+.tp-meli{background:#eab30826;color:#a16207;border-color:#eab30888}
+:root[data-theme="dark"] .tp-meli{background:#eab3082e;color:#fde047;border-color:#facc1577}
+.tp-shopee{background:#ee4d2d20;color:#c2410c;border-color:#ee4d2d77}
+:root[data-theme="dark"] .tp-shopee{background:#ee4d2d30;color:#fdba74;border-color:#fb923c77}
+.tp-magalu{background:#2563eb20;color:#1d4ed8;border-color:#2563eb77}
+:root[data-theme="dark"] .tp-magalu{background:#2563eb33;color:#93c5fd;border-color:#60a5fa77}
+.tp-other{background:var(--prt);color:var(--pr);border-color:var(--pr)}
+.rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mini{display:flex;gap:5px;align-items:center}
+.mini button{border:1px solid var(--bd);background:var(--card);border-radius:9px;padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-wz{background:#05c8f71c!important;border-color:#0891b277!important;color:#0e7490!important;font-weight:800!important}
+:root[data-theme="dark"] .btn-wz{background:#06b6d429!important;border-color:#22d3ee77!important;color:#67e8f9!important}
+.chk{width:38px!important;height:34px;font-size:17px!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important}
+.done .chk{background:var(--ok);color:#fff;border-color:var(--ok)}
+#empty{text-align:center;color:var(--mu);padding:32px 16px}
+.modal-bg{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal-bg.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto;border-top:1px solid var(--bd)}
+textarea{width:100%;height:160px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+.sheet p{margin:0;font-size:12px;color:var(--mu)}
 .ocr-box{border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px}
 .ocr-box[hidden]{display:none}
 .ocr-box img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}
 .ocr-bar{height:6px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:6px}
 .ocr-bar div{height:100%;width:0%;background:var(--pr);transition:width .2s ease}
-.badge-rt{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:600;margin-left:4px;vertical-align:middle}
-.badge-rt.real{background:#dcfce7;color:#166534}
-.badge-rt.off{background:var(--sxb);color:var(--sx)}
-:root[data-theme="dark"] .badge-rt.real{background:#0f3923;color:#86efac}
-.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap;flex:none;transition:background .15s,border-color .15s}
-.chip.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
-.grp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-top:6px;background:var(--prt);color:var(--pr);border:1px solid var(--bd);border-radius:11px;font-size:13px;font-weight:700}
-.grp-hd:first-child{margin-top:0}
-.grp-hd span{font-weight:500;font-size:12px;color:var(--mu)}
-main{max-width:720px;margin:0 auto;padding:10px 12px 40px;display:flex;flex-direction:column;gap:8px}
-.card{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--bd);border-radius:14px;padding:10px;cursor:pointer}
-.card.sxp{border-left-color:var(--sx);background:linear-gradient(90deg,var(--sxb),var(--card) 45%)}
-.card.heavy{box-shadow:inset 0 0 0 2px var(--hv)}
-.card.done{opacity:.5}.card.done .nm,.card.done .ad{text-decoration:line-through}
-.badge{min-width:54px;height:54px;border-radius:14px;background:var(--prt);color:var(--pr);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
-.sxp .badge{background:var(--sx);color:#1a1200}
-.mid{flex:1;min-width:0}
-.nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
-.ad{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.t{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
-.t.sx{background:var(--sx);color:#1a1200;border-color:var(--sx);font-weight:700}
-.t.hv{background:var(--hv);color:#fff;border-color:var(--hv);font-weight:700}
-.t.ex{color:var(--pr);border-color:var(--pr)}
-.rt{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.min{font-size:18px;font-weight:800;color:var(--pr)}.km{font-size:12px;color:var(--mu)}
-.mini{display:flex;gap:6px}
-.mini button{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer}
-.mini button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
-.chk{width:34px!important;font-size:16px!important}
-.done .chk{background:var(--ok);color:#fff;border-color:var(--ok)}
-.origin{background:var(--prt);border-color:var(--pr)!important}
-#empty{text-align:center;color:var(--mu);padding:30px}
-#modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20}
-#modal.show{display:flex}
-.sheet{background:var(--card);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-height:90%;overflow:auto}
-textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
-.sheet p{margin:0;font-size:12px;color:var(--mu)}
+.preset-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.lbl{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:5px;font-weight:600}
 </style>
 </head>
 <body>
 <header>
-  <div class="row" style="margin-top:0"><h1>Rota de entregas</h1><button class="btn" id="themeBtn" title="Alternar entre modo claro e escuro">🌙 Escuro</button><button class="btn" id="inst" hidden>Instalar</button><button class="btn pri" id="gps" title="Usar GPS do dispositivo">Usar GPS</button></div>
-  <div class="row">
-    <input type="text" id="origIn" style="flex:1" placeholder="Digite o endereço de partida">
-    <button class="btn pri" id="origSet">Definir partida</button>
+  <div class="row" style="margin-top:0">
+    <h1>Rota Last-Mile</h1>
+    <button class="btn" id="navBtn" title="Escolher navegador aberto ao tocar no card">🧭 Waze</button>
+    <button class="btn" id="themeBtn" title="Alternar entre modo claro e escuro">🌙 Escuro</button>
+    <button class="btn pri" id="inst" hidden>Instalar</button>
   </div>
   <div class="prog-wrap">
-    <div class="ring" id="ringBox" title="Progresso de conclusão da rota">
-      <svg viewBox="0 0 46 46" aria-hidden="true">
-        <circle class="rk" cx="23" cy="23" r="19"></circle>
-        <circle class="rf" id="ringArc" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+    <div class="ring" id="ringBox" title="Porcentagem concluída da rota">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="rk" cx="24" cy="24" r="19"></circle>
+        <circle class="rf" id="ringArc" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
       </svg>
       <span class="ring-txt" id="ringPct">0%</span>
     </div>
     <div id="info"></div>
   </div>
   <div class="row">
-    <button class="btn on" id="sList">Ordem da lista</button>
-    <button class="btn" id="sTime">Menor tempo</button>
-    <button class="btn pri" id="add" style="margin-left:auto">+ Adicionar Romaneio</button>
+    <button class="btn on" id="sList">Ordem da rota</button>
+    <button class="btn" id="sNum">Nº residencial ↑</button>
+    <button class="btn pri" id="add" style="margin-left:auto">+ Romaneio</button>
   </div>
-  <div class="row">
-    <input type="search" id="q" placeholder="Buscar parada, folha, nº, nome ou rua">
-    <select id="w"><option value="all">Todos</option><option value="l">Leves até 5 kg</option><option value="m">Médios 5 a 10 kg</option><option value="h">Pesados +10 kg</option></select>
+  <div class="row" style="flex-wrap:wrap">
+    <input type="search" id="q" placeholder="Buscar nº pacote, parada, rua, nome ou tipo" style="min-width:170px">
+    <select id="w" aria-label="Filtrar por peso">
+      <option value="all">Peso: Todos</option>
+      <option value="l">Até 5 kg</option>
+      <option value="m">5 a 10 kg</option>
+      <option value="h">Pesados +10 kg</option>
+      <option value="u">Sem peso</option>
+    </select>
+    <select id="tFil" aria-label="Filtrar por tipo de pacote">
+      <option value="all">Tipo: Todos</option>
+    </select>
   </div>
   <div class="chips" id="bChips"></div>
   <div class="chips" id="sChips" hidden></div>
 </header>
 <main id="list"></main>
 
-<div id="modal"><div class="sheet">
-  <b>Adicionar Romaneio</b>
-  <p>Tire uma foto da folha impressa, escolha imagens da galeria ou cole a tabela/texto abaixo.</p>
+<div class="modal-bg" id="modal"><div class="sheet">
+  <b>Cadastrar / Adicionar Romaneio</b>
+  <p>Tire foto da folha impressa ou cole a lista abaixo. Colunas aceitas: <b>Parada | Nº do Pacote | Endereço / Bairro | Destinatário | Peso (kg) | Tipo</b>.</p>
   <div class="row" style="margin-top:2px;flex-wrap:wrap">
     <button type="button" class="btn pri" id="btnCam">📷 Tirar foto do romaneio</button>
     <button type="button" class="btn" id="btnGal">🖼 Galeria / Fotos</button>
@@ -135,20 +159,73 @@ textarea{width:100%;height:170px;font:12px/1.4 ui-monospace,monospace;resize:ver
       <div class="ocr-bar"><div id="ocrFill"></div></div>
     </div>
   </div>
-  <label style="font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px">Cidade / UF padrão (usada no Google Maps quando o endereço não informar cidade)
-    <input type="text" id="mCity" placeholder="Ex.: São Paulo - SP (vazio = não adicionar)">
-  </label>
-  <textarea id="ta" placeholder="1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS"></textarea>
+  <div class="row" style="flex-wrap:wrap">
+    <label class="lbl" style="flex:1;min-width:180px">Tipo padrão dos pacotes deste lote (opcional)
+      <input type="text" id="mDefType" placeholder="Ex.: Amazon, Electrolux, Shopee…">
+    </label>
+    <label class="lbl" style="flex:1;min-width:160px">Cidade / UF padrão
+      <input type="text" id="mCity" placeholder="Ex.: São Paulo - SP">
+    </label>
+  </div>
+  <div class="preset-wrap" id="mTypeChips">
+    <button type="button" class="chip" data-mt="">Misto / Nenhum</button>
+    <button type="button" class="chip" data-mt="Amazon">Amazon</button>
+    <button type="button" class="chip" data-mt="Electrolux">Electrolux</button>
+    <button type="button" class="chip" data-mt="Mercado Livre">Mercado Livre</button>
+    <button type="button" class="chip" data-mt="Shopee">Shopee</button>
+    <button type="button" class="chip" data-mt="Magalu">Magalu</button>
+  </div>
+  <textarea id="ta" placeholder="1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS	2,5 kg	Amazon"></textarea>
   <div class="row"><button class="btn pri" id="mAdd">Adicionar à lista</button><button class="btn" id="mRep">Substituir lista</button></div>
   <div class="row"><button class="btn" id="mReset">Restaurar romaneio padrão</button><button class="btn" id="mClose" style="margin-left:auto">Fechar</button></div>
   <p id="mMsg"></p>
 </div></div>
 
+<div class="modal-bg" id="editModal"><div class="sheet">
+  <b id="eTitle">Editar Pacote</b>
+  <p id="eSub"></p>
+  <div class="row" style="flex-wrap:wrap">
+    <label class="lbl" style="width:120px">Nº do pacote
+      <input type="text" id="ePkg" inputmode="numeric" placeholder="Ex.: 76">
+    </label>
+    <label class="lbl" style="flex:1;min-width:140px">Peso do pacote (kg)
+      <input type="text" id="eKg" inputmode="decimal" placeholder="Ex.: 3,5">
+    </label>
+  </div>
+  <div class="preset-wrap" id="eKgChips">
+    <button type="button" class="chip" data-ekg="0.5">0,5 kg</button>
+    <button type="button" class="chip" data-ekg="1">1 kg</button>
+    <button type="button" class="chip" data-ekg="2">2 kg</button>
+    <button type="button" class="chip" data-ekg="5">5 kg</button>
+    <button type="button" class="chip" data-ekg="10">10 kg</button>
+    <button type="button" class="chip" data-ekg="15">15 kg</button>
+    <button type="button" class="chip" data-ekg="20">20 kg</button>
+    <button type="button" class="chip" data-ekg="0">Limpar peso</button>
+  </div>
+  <label class="lbl">Tipo / Origem do pacote (Amazon, Electrolux, etc.)
+    <input type="text" id="eTipo" placeholder="Digite ou escolha abaixo (ex.: Amazon, Electrolux)">
+  </label>
+  <div class="preset-wrap" id="eTipoChips">
+    <button type="button" class="chip" data-etp="Amazon">Amazon</button>
+    <button type="button" class="chip" data-etp="Electrolux">Electrolux</button>
+    <button type="button" class="chip" data-etp="Mercado Livre">Mercado Livre</button>
+    <button type="button" class="chip" data-etp="Shopee">Shopee</button>
+    <button type="button" class="chip" data-etp="Magalu">Magalu</button>
+    <button type="button" class="chip" data-etp="Shein">Shein</button>
+    <button type="button" class="chip" data-etp="Casas Bahia">Casas Bahia</button>
+    <button type="button" class="chip" data-etp="">Sem tipo</button>
+  </div>
+  <div class="row" style="flex-wrap:wrap">
+    <button type="button" class="btn pri" id="eSave">Salvar pacote</button>
+    <button type="button" class="btn" id="eApplyAll" title="Aplica este tipo a todos os pacotes da rota atual">Aplicar tipo em toda a rota</button>
+    <button type="button" class="btn" id="eCancel" style="margin-left:auto">Cancelar</button>
+  </div>
+</div></div>
+
 <script>
-const ST={'rua teodoro sampaio':[-23.56106,-46.68348],'avenida nove de julho':[-23.57232,-46.66495],'rua bandeira paulista':[-23.58617,-46.67514],'rua japão':[-23.57853,-46.67358],'rua jerônimo da veiga':[-23.5819,-46.6775],'rua campos bicudo':[-23.58163,-46.68227],'rua manuel guedes':[-23.58055,-46.68019],'rua victor malzoni':[-23.5863,-46.68178],'rua iguatemi':[-23.58514,-46.68204],'rua da mata':[-23.58009,-46.67598],'rua jesuíno arruda':[-23.58202,-46.6745],'rua professor carlos de carvalho':[-23.5833,-46.68018],'rua aracari':[-23.58341,-46.68528],'rua araçari':[-23.58341,-46.68528],'rua pedroso alvarenga':[-23.58027,-46.67262],'rua pais de araújo':[-23.5836,-46.68128],'rua tabapuã':[-23.58352,-46.67723],'rua joaquim floriano':[-23.58501,-46.67613],'rua professor tamandaré toledo':[-23.58353,-46.67488],'rua antônio felício':[-23.5789,-46.67439],'rua urimonduba':[-23.57823,-46.67269],'rua doutor renato paes de barros':[-23.58027,-46.67481],'rua itacema':[-23.57888,-46.67104],'rua brasília':[-23.58305,-46.6723],'rua joão cachoeira':[-23.5879,-46.67679],'rua clodomiro amazonas':[-23.58539,-46.67978],'avenida horácio lafer':[-23.58879,-46.68729],'rua viradouro':[-23.58534,-46.68074],'rua leopoldo couto magalhães júnior':[-23.58744,-46.67948],'rua iara':[-23.58525,-46.6737],'rua luís dias':[-23.58848,-46.67785],'rua manuel da nóbrega':[-23.5726,-46.65237],'rua topázio':[-23.57632,-46.63513],'rua apeu':[-23.6129,-46.61146],'rua apeú':[-23.6129,-46.61146],'rua doutor zito':[-23.65125,-46.61098],'avenida engenheiro armando de arruda pereira':[-23.66578,-46.63808],'rua franklin magalhães':[-23.65236,-46.65697],'rua daniel defoe':[-23.68209,-46.6831],'rua nova fátima':[-23.66601,-46.69152],'rua alberto luz':[-23.6792,-46.70548],'avenida mário lopes leão':[-23.65143,-46.71541]};
 const DOORS={"rua teodoro sampaio|1424":[-23.561063,-46.683478,"05406-100"],"avenida nove de julho|9":[-23.558045,-46.653506,"01312-000"],"avenida nove de julho|62":[-23.558048,-46.65351,"01312-000"],"avenida nove de julho|5483":[-23.580094,-46.677382,"01407-200"],"rua bandeira paulista|292":[-23.58162,-46.676182,"04532-010"],"rua bandeira paulista|555":[-23.584146,-46.67606,"04532-011"],"rua japão|33":[-23.577941,-46.67385,"04530-070"],"rua japão|63":[-23.578321,-46.673724,"04530-070"],"rua jerônimo da veiga|220":[-23.581478,-46.681022,"04536-000"],"rua campos bicudo|174":[-23.581263,-46.682493,"04536-010"],"rua manuel guedes|139":[-23.581771,-46.67989,"04536-070"],"rua victor malzoni|21":[-23.586074,-46.681302,"01451-015"],"rua iguatemi|151":[-23.585312,-46.682318,"01451-010"],"rua da mata|173":[-23.580515,-46.675855,"04531-020"],"rua jesuíno arruda|445":[-23.582173,-46.674613,"04532-081"],"rua professor carlos de carvalho|114":[-23.583314,-46.679955,"04531-936"],"rua aracari|177":[-23.583338,-46.685266,"01453-020"],"rua araçari|177":[-23.583338,-46.685266,"01453-020"],"rua pedroso alvarenga|61":[-23.579835,-46.67093,"04531-010"],"rua pedroso alvarenga|100":[-23.579829,-46.671353,"04531-000"],"rua pedroso alvarenga|116":[-23.579871,-46.671501,"04531-000"],"rua pedroso alvarenga|217":[-23.580744,-46.67262,"04531-010"],"rua pedroso alvarenga|1004":[-23.582216,-46.68017,"04531-004"],"rua pedroso alvarenga|1254":[-23.582622,-46.682417,"04531-911"],"rua pais de araújo|90":[-23.583857,-46.681093,"04531-090"],"rua pais de araújo|119":[-23.583549,-46.681367,"04531-090"],"rua pais de araújo|138":[-23.583151,-46.681279,"04531-090"],"rua tabapuã|240":[-23.582377,-46.673003,"04533-000"],"rua tabapuã|422":[-23.582627,-46.674812,"04533-001"],"rua tabapuã|680":[-23.583492,-46.67716,"04533-002"],"rua tabapuã|703":[-23.583506,-46.677296,"04533-002"],"rua tabapuã|1554":[-23.584558,-46.68558,"04533-005"],"rua tabapuã|1555":[-23.585358,-46.68564,"04533-014"],"rua tabapuã|1590":[-23.58566,-46.68605,"04533-005"],"rua joaquim floriano|636":[-23.5851,-46.676452,"04534-002"],"rua joaquim floriano|913":[-23.586023,-46.6787,"04534-013"],"rua professor tamandaré toledo|64":[-23.583437,-46.674478,"04532-020"],"rua professor tamandaré toledo|104":[-23.583456,-46.674955,"04532-020"],"rua antônio felício|112":[-23.579039,-46.674595,"04530-060"],"rua urimonduba|144":[-23.579025,-46.672621,"04530-080"],"rua urimonduba|195":[-23.579066,-46.672523,"04530-080"],"rua doutor renato paes de barros|102":[-23.579199,-46.675214,"04530-000"],"rua doutor renato paes de barros|188":[-23.579806,-46.675001,"04530-000"],"rua itacema|275":[-23.579603,-46.673642,"04530-051"],"rua brasília|62":[-23.582853,-46.672517,"04534-040"],"rua brasília|120":[-23.583563,-46.672175,"04534-040"],"rua joão cachoeira|811":[-23.587266,-46.677144,"04535-012"],"rua joão cachoeira|892":[-23.587872,-46.676705,"04535-003"],"rua clodomiro amazonas|120":[-23.585414,-46.68015,"04537-000"],"avenida horácio lafer|120":[-23.587173,-46.680211,"04538-081"],"avenida horácio lafer|383":[-23.587776,-46.683183,"04538-082"],"rua viradouro|97":[-23.5853,-46.680742,"04538-110"],"rua viradouro|120":[-23.585563,-46.680802,"04538-110"],"rua leopoldo couto magalhães júnior|110":[-23.586273,-46.674019,"04542-000"],"rua leopoldo couto magalhães júnior|172":[-23.586621,-46.674812,"04542-000"],"rua leopoldo couto magalhães júnior|700":[-23.587473,-46.67966,"04542-000"],"rua leopoldo couto magalhães júnior|1337":[-23.589348,-46.685666,"04542-012"],"rua iara|84":[-23.585166,-46.674118,"04542-030"],"rua iara|122":[-23.585402,-46.674351,"04542-030"],"rua iara|123":[-23.585546,-46.674514,"04542-030"],"rua luís dias|85":[-23.588342,-46.67779,"04542-080"],"rua manuel da nóbrega|646":[-23.572609,-46.65228,"04001-081"],"rua topázio|701":[-23.576307,-46.635065,"04105-063"],"rua apeu|87":[-23.612939,-46.609647,"04288-150"],"rua apeú|87":[-23.612939,-46.609647,"04288-150"],"rua doutor zito|14":[-23.651407,-46.611701,"04193-180"],"avenida engenheiro armando de arruda pereira|188":[-23.636798,-46.641413,"04308-000"],"rua franklin magalhães|280":[-23.650598,-46.655081,"04374-000"],"rua daniel defoe|398":[-23.683592,-46.68569,"04445-080"],"rua nova fátima|140":[-23.666176,-46.691721,"04688-040"],"rua alberto luz|191":[-23.678901,-46.704741,"04767-060"],"avenida mário lopes leão|1350":[-23.652921,-46.718838,"04754-010"]};
 const STREET_FIX={'rua aracari':'Rua Araçari','rua apeu':'Rua Apeú'};
-const BAI={'Itaim Bibi':[-23.5860,-46.6790],'Jardim Europa':[-23.5820,-46.6780],'Vila Nova Conceição':[-23.5920,-46.6735],'Pinheiros':[-23.5615,-46.6850],'Jardim Paulista':[-23.5720,-46.6650],'Bela Vista':[-23.5580,-46.6535],'Paraíso':[-23.5730,-46.6480],'Vila Mariana':[-23.5830,-46.6380],'Vila Brasílio Machado':[-23.6130,-46.6115],'Parque Bristol':[-23.6440,-46.6085],'Jabaquara':[-23.6370,-46.6415],'Vila Santa Catarina':[-23.6525,-46.6570],'Vila Arriete':[-23.6820,-46.6830],'Jardim Jua':[-23.6660,-46.6915],'Jardim Juá':[-23.6660,-46.6915],'Socorro':[-23.6790,-46.7055],'Santo Amaro':[-23.6515,-46.7155]};
+const WAZE_HOMONYMS=new Set(['rua japão','rua iara']);
 const DEF=`1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS
 2	1	Avenida Nove De Julho, 9 / Jardim Paulista	FELIPE HAM
 2	78	Avenida Nove De Julho, 62 / Jardim Paulista	Eduardo te
@@ -239,15 +316,13 @@ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch(e){return d}};
 const ROM_VER=2;
 const DEF_CITY='São Paulo - SP';
-const DEF_ORIGIN={lat:-23.5860,lng:-46.6790,label:'Ponto padrão (Itaim Bibi)',id:null,source:'default',addr:null,acc:0};
 if(ld('rota_ver',0)!==ROM_VER){sv('rota_raw',null);sv('rota_done',[]);sv('rota_ver',ROM_VER)}
 let raw=ld('rota_raw',null)||DEF, done=new Set(ld('rota_done',[])), city=ld('rota_city',DEF_CITY), mode='list';
-let geoCache=ld('rota_geo',{});
-let savedOrig=ld('rota_origin',null);
-let origin=savedOrig&&savedOrig.source==='manual'?savedOrig:{...DEF_ORIGIN};
-let items=[], routeState='idle', routeNote='', routeMap={}, routeKey='', routeSeq=0;
-let selBairro='', selStreet='';
+let pkgMeta=ld('rota_pkg_meta',{});
+let navPref=ld('rota_nav','waze');
+let items=[], selBairro='', selStreet='', editId=null;
 let theme=ld('rota_theme','light');
+
 function applyTheme(t){
   theme=t==='dark'?'dark':'light';
   document.documentElement.dataset.theme=theme;
@@ -258,51 +333,57 @@ function applyTheme(t){
 applyTheme(theme);
 $('themeBtn').onclick=()=>applyTheme(theme==='dark'?'light':'dark');
 
-function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h}
-function normQ(q){return q.replace(/\s*[-–]\s*/g,', ').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim()}
-async function geocode(rawQ){
-  const key=rawQ.trim().toLowerCase();
-  if(geoCache[key])return geoCache[key];
-  const q=normQ(rawQ);
-  const tryNom=async(s)=>{
-    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(s),{headers:{'Accept-Language':'pt-BR'}});
-    if(!r.ok)return null;
-    const d=await r.json();
-    if(d&&d[0])return{lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon),name:d[0].name||'',display:d[0].display_name||''};
-    return null;
-  };
-  const tryPho=async(s)=>{
-    const r=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(s));
-    if(!r.ok)return null;
-    const d=await r.json();
-    const f=d&&d.features&&d.features[0];
-    if(f&&f.geometry&&f.geometry.coordinates){
-      const [lng,lat]=f.geometry.coordinates;
-      const p=f.properties||{};
-      return{lat,lng,name:p.name||p.street||'',display:[p.name||p.street,p.district,p.city,p.state].filter(Boolean).join(', ')};
-    }
-    return null;
-  };
-  let res=null;
-  try{res=await tryNom(q)}catch(e){}
-  if(!res){try{res=await tryPho(q)}catch(e){}}
-  if(!res&&/\d/.test(q)){
-    const noNum=q.replace(/,\s*\d+[a-zA-Z]?\b/g,'');
-    try{res=await tryNom(noNum)}catch(e){}
-    if(!res){try{res=await tryPho(noNum)}catch(e){}}
-  }
-  if(res){geoCache[key]=res;sv('rota_geo',geoCache)}
-  return res;
+function applyNavPref(p){
+  navPref=p==='maps'?'maps':'waze';
+  $('navBtn').textContent=navPref==='waze'?'🧭 Waze':'🗺 Maps';
+  sv('rota_nav',navPref);
 }
-function formatManualAddr(val,geo){
-  let s=val.replace(/\s*[-–]\s*/g,' - ').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim();
-  if(geo&&geo.name){
-    const bare=geo.name.replace(/^(Rua|Avenida|Alameda|Praça|Travessa|Estrada|Rodovia)\s+/i,'');
-    if(bare&&bare.length<geo.name.length&&s.toLowerCase().startsWith(bare.toLowerCase())){
-      s=geo.name+s.slice(bare.length);
-    }
-  }
-  return s;
+applyNavPref(navPref);
+$('navBtn').onclick=()=>applyNavPref(navPref==='waze'?'maps':'waze');
+
+const fmt=n=>n.toFixed(1).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ord=n=>n+'º';
+
+function cleanStreetName(st){
+  const fixed=STREET_FIX[st.toLowerCase()]||st;
+  return fixed.replace(/\b(De|Da|Do|Dos|Das)\b/g,m=>m.toLowerCase());
+}
+function inferBrandFromCode(code){
+  if(/^AMZ/i.test(code))return 'Amazon';
+  if(/^ZARA/i.test(code))return 'Zara';
+  if(/^MELI|^MLB/i.test(code))return 'Mercado Livre';
+  if(/^SHP/i.test(code))return 'Shopee';
+  return '';
+}
+function normalizeBrand(s){
+  const t=(s||'').trim();
+  if(!t)return '';
+  if(/^amazon$/i.test(t))return 'Amazon';
+  if(/^eletrolux|^electrolux$/i.test(t))return 'Electrolux';
+  if(/^mercado\s*livre|^meli$/i.test(t))return 'Mercado Livre';
+  if(/^shopee$/i.test(t))return 'Shopee';
+  if(/^magalu|^magazine\s*luiza$/i.test(t))return 'Magalu';
+  if(/^shein$/i.test(t))return 'Shein';
+  if(/^casas\s*bahia$/i.test(t))return 'Casas Bahia';
+  if(/^zara$/i.test(t))return 'Zara';
+  return t;
+}
+function brandClass(tp){
+  const k=(tp||'').toLowerCase();
+  if(k.includes('amazon'))return 'tp-amazon';
+  if(k.includes('electrolux')||k.includes('eletrolux'))return 'tp-electrolux';
+  if(k.includes('mercado')||k==='meli')return 'tp-meli';
+  if(k.includes('shopee'))return 'tp-shopee';
+  if(k.includes('magalu')||k.includes('magazine'))return 'tp-magalu';
+  return 'tp-other';
+}
+function parseKgToken(s){
+  if(!s)return{hasKg:false,kg:0};
+  const m=String(s).match(/(\d+(?:[.,]\d+)?)\s*kg\b/i)||(/^\d+(?:[.,]\d+)?$/.test(String(s).trim())?[null,String(s).trim()]:null);
+  if(!m)return{hasKg:false,kg:0};
+  const v=parseFloat(m[1].replace(',','.'));
+  return{hasKg:!isNaN(v)&&v>0,kg:!isNaN(v)&&v>0?v:0};
 }
 function splitAddrBairro(addr){
   let depth=0;
@@ -325,7 +406,7 @@ function splitAddrBairro(addr){
   }
   return[addr.trim(),''];
 }
-function parse(text){
+function parse(text,defTipo=''){
   const out=[];
   const rawLines=text.split(/\r?\n/);
   const lines=[];
@@ -341,12 +422,17 @@ function parse(text){
     lines.push(cur);
   }
   lines.forEach((l,row)=>{
-    let name='',addr='',kgTxt='',svcTxt='',awb='',folha='',expStop=null,hasKg=false,hasSvc=false;
+    let name='',addr='',kg=0,hasKg=false,tipo='',awb='',pkgNum='',expStop=null;
     if(l.includes('\t')||/^\d+\s+\d+\s+.+\s{2,}\S/.test(l)){
       const cols=l.includes('\t')?l.split('\t').map(s=>s.trim()).filter(Boolean):l.match(/^(\d+)\s+(\d+)\s+(.+?)\s{2,}(.+)$/).slice(1).map(s=>s.trim());
       if(!cols.length||/^parada$/i.test(cols[0]))return;
       if(cols.length>=4&&/^\d+$/.test(cols[0])&&/^\d+$/.test(cols[1])){
-        expStop=parseInt(cols[0],10);folha=cols[1];addr=cols[2];name=cols[3];
+        expStop=parseInt(cols[0],10);pkgNum=cols[1];addr=cols[2];name=cols[3];
+        for(let c=4;c<cols.length;c++){
+          const kt=parseKgToken(cols[c]);
+          if(kt.hasKg&&!hasKg){hasKg=true;kg=kt.kg}
+          else if(!tipo)tipo=normalizeBrand(cols[c]);
+        }
       }else if(cols.length>=3&&/^\d+$/.test(cols[0])){
         expStop=parseInt(cols[0],10);addr=cols[1];name=cols[2];
       }else if(cols.length>=2){
@@ -355,10 +441,18 @@ function parse(text){
     }else{
       let p=l.split('|').map(s=>s.trim()).filter(Boolean);
       if(p.length&&/^\d+º?$/.test(p[0]))expStop=parseInt(p.shift(),10);
+      if(p.length&&/^(?:pct|pacote|n[º°o]?)\s*\d+$/i.test(p[0]))pkgNum=p.shift().replace(/\D+/g,'');
       if(p.length<2)return;
-      [name,addr,kgTxt='',svcTxt='',awb='']=p;
-      hasKg=Boolean(kgTxt);hasSvc=Boolean(svcTxt);
+      name=p[0];addr=p[1];
+      for(let c=2;c<p.length;c++){
+        const tok=p[c];
+        const kt=parseKgToken(tok);
+        if(kt.hasKg&&!hasKg){hasKg=true;kg=kt.kg}
+        else if(/^AWB:/i.test(tok)){awb=tok.replace(/^AWB:\s*/i,'');if(!tipo)tipo=inferBrandFromCode(awb)}
+        else if(!/^(EXP|SXP)$/i.test(tok)&&!tipo){tipo=normalizeBrand(tok)}
+      }
     }
+    if(!tipo&&defTipo)tipo=normalizeBrand(defTipo);
     const [left,right]=splitAddrBairro(addr);
     const comma=left.indexOf(',');
     const streetPart=comma>=0?left.slice(0,comma):left;
@@ -382,14 +476,13 @@ function parse(text){
     }
     const door=hasNum?DOORS[street.toLowerCase()+'|'+mapNum]:null;
     const cep=door?door[2]:'';
-    const kg=hasKg?(parseFloat(kgTxt.replace(',','.'))||0):0;
-    const svc=/SXP/i.test(svcTxt)?'SXP':(hasSvc?'EXP':'');
-    out.push({row,expStop,folha,name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,mapBairro,cep,door,kg,hasKg,svc,hasSvc,awb:awb.replace(/^AWB:\s*/i,''),hasNum});
+    out.push({row,expStop,pkgNum,name,street,numTxt:numTxt||'s/n',num,mapNum,bairro,mapBairro,cep,door,kg,hasKg,tipo,awb,hasNum});
   });
   return out;
 }
+
 function mapsAddr(i){
-  const st=STREET_FIX[i.street.toLowerCase()]||i.street;
+  const st=cleanStreetName(i.street);
   let head=st+(i.hasNum?', '+i.mapNum:'');
   const b=i.mapBairro||i.bairro;
   if(b)head+=' - '+b;
@@ -401,25 +494,35 @@ function mapsAddr(i){
   if(c&&!hasCity&&!/brasil/i.test(c))parts.push('Brasil');
   return parts.join(', ');
 }
-function applyOriginParam(params,i){
-  if((origin.source==='manual'||(origin.source==='stop'&&origin.id!==i.id))&&origin.addr){
-    params.set('origin',origin.addr);
-  }else if(origin.source==='gps'){
-    params.set('origin',origin.lat+','+origin.lng);
-  }
+function extractCityOnly(b,defCity){
+  const m=(b||'').match(/,\s*([^,/-]+?)(?:\s*[-–/]\s*[A-Z]{2}\b)?$/);
+  if(m)return m[1].trim();
+  return (defCity||'São Paulo').replace(/\s*[-–/,]\s*[A-Z]{2}\b.*$/,'').trim()||'São Paulo';
+}
+// Formato oficial Wazeopedia Brasil: "Logradouro, Número Arábico, Município" (sem CEP e sem hífen, que jogavam o pino no centro do CEP).
+function wazeAddr(i){
+  const st=cleanStreetName(i.street);
+  const pureNum=i.hasNum?String(parseInt(i.mapNum,10)):'';
+  const b=i.mapBairro||i.bairro;
+  const cName=extractCityOnly(b,city);
+  const parts=[pureNum?`${st}, ${pureNum}`:st];
+  if(b&&WAZE_HOMONYMS.has(st.toLowerCase()))parts.push(b.split(',')[0].trim());
+  if(cName)parts.push(cName);
+  return parts.join(', ');
 }
 function mapsUrl(i){
   const params=new URLSearchParams({api:'1',destination:mapsAddr(i),travelmode:'driving'});
-  applyOriginParam(params,i);
-  return 'https://www.google.com/maps/dir/?'+params.toString();
-}
-function mapsPinUrl(i){
-  const params=new URLSearchParams({api:'1',destination:i.lat.toFixed(6)+','+i.lng.toFixed(6),travelmode:'driving'});
-  applyOriginParam(params,i);
   return 'https://www.google.com/maps/dir/?'+params.toString();
 }
 function wazeUrl(i){
-  return 'https://waze.com/ul?q='+encodeURIComponent(mapsAddr(i))+'&navigate=yes';
+  return 'https://waze.com/ul?q='+encodeURIComponent(wazeAddr(i))+'&navigate=yes';
+}
+function openPrimaryNav(i){
+  window.open(navPref==='waze'?wazeUrl(i):mapsUrl(i),'_blank','noopener');
+}
+
+function metaKey(i){
+  return (i.street.toLowerCase()+'|'+i.numTxt.toLowerCase()+'|'+i.name.toLowerCase()+'|'+i.row);
 }
 function build(){
   items=parse(raw);
@@ -435,138 +538,76 @@ function build(){
   const order=[];items.forEach(i=>{const sk=i.street.toLowerCase();if(!order.includes(sk))order.push(sk)});
   items.forEach((i,k)=>{
     i.stop=i.expStop||(order.indexOf(i.street.toLowerCase())+1);
-    i.id=(i.folha?'F'+i.folha:i.awb||'S'+i.stop)+'#'+k;
-    if(i.door){
-      i.lat=i.door[0];i.lng=i.door[1];i.approx=false;
-    }else{
-      const gKey=mapsAddr(i).toLowerCase();
-      const cached=geoCache[gKey];
-      const stCoord=ST[i.street.toLowerCase()];
-      if(cached){i.lat=cached.lat;i.lng=cached.lng;i.approx=false}
-      else{
-        let b=stCoord||BAI[i.bairro]||BAI['Itaim Bibi'];
-        i.approx=!stCoord;
-        if(!stCoord){const h=hash(i.street);b=[b[0]+((h%60)-30)/10000,b[1]+(((h>>6)%60)-30)/10000]}
-        const off=i.hasNum?(i.num%1200)/1200*0.0012:0;
-        i.lat=b[0];i.lng=b[1]+off;
-      }
+    i.mKey=metaKey(i);
+    i.id=i.mKey;
+    const saved=pkgMeta[i.mKey];
+    if(saved){
+      if(saved.pkgNum!==undefined)i.pkgNum=saved.pkgNum;
+      if(saved.kg!==undefined){i.kg=saved.kg;i.hasKg=saved.kg>0}
+      if(saved.tipo!==undefined)i.tipo=saved.tipo;
     }
   });
   items.sort((a,b)=>a.stop-b.stop||a.num-b.num||a.row-b.row);
   items.forEach((i,k)=>i.ord=k);
-  const anyKg=items.some(i=>i.hasKg);
-  $('w').hidden=!anyKg;
-  if(!anyKg)$('w').value='all';
   if(selBairro&&!items.some(i=>(i.bairro||'Sem bairro')===selBairro)){selBairro='';selStreet=''}
-  if(selStreet&&!items.some(i=>(i.bairro||'Sem bairro')===selBairro&&(STREET_FIX[i.street.toLowerCase()]||i.street)===selStreet))selStreet='';
-  if(origin.source==='stop'){
-    const cur=items.find(x=>x.id===origin.id);
-    if(cur)origin={lat:cur.lat,lng:cur.lng,label:ord(cur.stop)+' · '+cur.street+', '+cur.numTxt,id:cur.id,source:'stop',addr:mapsAddr(cur),acc:0};
-    else origin={...DEF_ORIGIN};
-  }
+  if(selStreet&&!items.some(i=>(i.bairro||'Sem bairro')===selBairro&&cleanStreetName(i.street)===selStreet))selStreet='';
 }
-function hav(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function curOriginKey(){return origin.lat.toFixed(5)+','+origin.lng.toFixed(5)}
-function calc(){
-  const oKey=curOriginKey();
-  items.forEach(i=>{
-    if(origin.source==='stop'&&origin.id===i.id){i.km=0;i.min=0;i.real=true;return}
-    const r=oKey===routeKey&&routeMap[i.id];
-    if(r){i.km=r.km;i.min=r.min;i.real=true}
-    else{const km=hav(origin.lat,origin.lng,i.lat,i.lng)*1.4;i.km=km;i.min=Math.max(1,Math.round(km/22*60));i.real=false}
-  });
-}
-async function refreshRoutes(){
-  const seq=++routeSeq;
-  if(!items.length)return;
-  routeState='loading';routeNote='';render();
-  try{
-    const unknownStreets=[];
-    items.forEach(i=>{
-      if(i.approx&&!unknownStreets.some(u=>u.key===mapsAddr(i).toLowerCase())){
-        unknownStreets.push({key:mapsAddr(i).toLowerCase(),q:mapsAddr(i)});
-      }
-    });
-    for(let k=0;k<unknownStreets.length;k++){
-      if(seq!==routeSeq)return;
-      const g=await geocode(unknownStreets[k].q);
-      if(g){
-        items.forEach(i=>{if(mapsAddr(i).toLowerCase()===unknownStreets[k].key){i.lat=g.lat;i.lng=g.lng;i.approx=false}});
-      }
-      if(k<unknownStreets.length-1)await new Promise(r=>setTimeout(r,350));
-    }
-    if(seq!==routeSeq)return;
-    const oKey=curOriginKey();
-    const newMap={};
-    const BATCH=70;
-    for(let start=0;start<items.length;start+=BATCH){
-      const chunk=items.slice(start,start+BATCH);
-      const coords=[origin.lng.toFixed(6)+','+origin.lat.toFixed(6),...chunk.map(i=>i.lng.toFixed(6)+','+i.lat.toFixed(6))];
-      const url='https://router.project-osrm.org/table/v1/driving/'+coords.join(';')+'?sources=0&annotations=duration,distance';
-      const resp=await fetch(url);
-      if(!resp.ok)throw new Error('HTTP '+resp.status);
-      const data=await resp.json();
-      if(seq!==routeSeq)return;
-      if(data.code!=='Ok'||!data.durations||!data.distances)throw new Error('OSRM '+data.code);
-      const durs=data.durations[0], dists=data.distances[0];
-      chunk.forEach((it,idx)=>{
-        const dur=durs[idx+1], dist=dists[idx+1];
-        if(typeof dur==='number'&&typeof dist==='number'){
-          newMap[it.id]={km:dist/1000,min:Math.max(1,Math.round(dur/60))};
-        }
-      });
-    }
-    if(seq!==routeSeq)return;
-    routeKey=oKey;routeMap=newMap;routeState='real';
-  }catch(e){
-    if(seq!==routeSeq)return;
-    routeState='offline';
-  }
-  render();
-}
-const fmt=n=>n.toFixed(2).replace('.',',');
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ord=n=>n+'º';
 
-function cardHtml(i){
-  const d=done.has(i.id),hv=i.hasKg&&i.kg>10,sx=i.svc==='SXP',isOrig=origin.id===i.id;
-  const tags=[];
-  if(i.folha)tags.push(`<span class="t ex">Folha ${esc(i.folha)}</span>`);
-  if(i.cep)tags.push(`<span class="t">CEP ${esc(i.cep)}</span>`);
-  if(!i.hasNum)tags.push(`<span class="t hv">⚠ Sem nº predial na folha</span>`);
-  if(i.mapBairro)tags.push(`<span class="t sx">Nº fica na ${esc(i.mapBairro)}</span>`);
-  if(i.hasKg)tags.push(`<span class="t${hv?' hv':''}">${hv?'⚠ ':''}${fmt(i.kg)} kg</span>`);
-  if(i.svc)tags.push(`<span class="t ${sx?'sx':'ex'}">${esc(i.svc)}</span>`);
-  if(i.awb)tags.push(`<span class="t">${esc(i.awb)}</span>`);
-  return `<div class="card${sx?' sxp':''}${hv?' heavy':''}${d?' done':''}${isOrig?' origin':''}" data-id="${esc(i.id)}" title="Abrir endereço com CEP no Google Maps">
-<div class="badge">${ord(i.stop)}</div>
-<div class="mid"><div class="nm">${esc(i.name)}</div>
-<div class="ad">${esc(STREET_FIX[i.street.toLowerCase()]||i.street)}, ${esc(i.numTxt)}${i.bairro?' - '+esc(i.bairro):''}</div>
-${tags.length?`<div class="tags">${tags.join('')}</div>`:''}</div>
-<div class="rt"><div class="min">${isOrig?'Partida':i.min+' min'}</div><div class="km">${fmt(i.km)} km</div>
-<div class="mini"><button data-p="${esc(i.id)}" title="Abrir pino exato (GPS) no Google Maps sem nome de comércio">📍</button><button data-w="${esc(i.id)}" title="Abrir rota no Waze">Waze</button><button class="${isOrig?'on':''}" data-o="${esc(i.id)}" title="${isOrig?'Remover ponto de partida':'Usar como ponto de partida'}">${isOrig?'✓':'Partir'}</button><button class="chk" data-c="${esc(i.id)}" aria-label="Concluir">${d?'✓':'☐'}</button></div></div></div>`;
+function updateTypeDropdown(){
+  const cur=$('tFil').value;
+  const counts={};
+  let unsetRem=0, unsetTot=0;
+  items.forEach(i=>{
+    const rem=!done.has(i.id);
+    if(i.tipo){
+      if(!counts[i.tipo])counts[i.tipo]={rem:0,tot:0};
+      counts[i.tipo].tot++;
+      if(rem)counts[i.tipo].rem++;
+    }else{
+      unsetTot++;if(rem)unsetRem++;
+    }
+  });
+  const types=Object.keys(counts).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  let html=`<option value="all">Tipo: Todos</option>`;
+  types.forEach(tp=>{
+    html+=`<option value="${esc(tp)}">${esc(tp)} (${counts[tp].rem})</option>`;
+  });
+  if(types.length&&unsetTot>0){
+    html+=`<option value="__none__">Sem tipo (${unsetRem})</option>`;
+  }
+  $('tFil').innerHTML=html;
+  if([...$('tFil').options].some(o=>o.value===cur))$('tFil').value=cur;
+  else $('tFil').value='all';
 }
+
 function renderChips(){
-  const bCounts={};
-  items.forEach(i=>{const b=i.bairro||'Sem bairro';bCounts[b]=(bCounts[b]||0)+1});
-  const bairros=Object.keys(bCounts).sort((a,b)=>bCounts[b]-bCounts[a]||a.localeCompare(b,'pt-BR'));
+  const bStats={};
+  items.forEach(i=>{
+    const b=i.bairro||'Sem bairro';
+    if(!bStats[b])bStats[b]={rem:0,tot:0};
+    bStats[b].tot++;
+    if(!done.has(i.id))bStats[b].rem++;
+  });
+  const bairros=Object.keys(bStats).sort((a,b)=>bStats[b].tot-bStats[a].tot||a.localeCompare(b,'pt-BR'));
   $('bChips').innerHTML=bairros.map(b=>{
-    const on=selBairro===b;
-    return `<button class="chip${on?' on':''}" data-b="${esc(b)}" title="${on?'Clique para desmarcar e mostrar todos':'Filtrar apenas '+esc(b)}">${on?'✓ ':''}${esc(b)} (${bCounts[b]})${on?' ✕':''}</button>`;
+    const on=selBairro===b, st=bStats[b], zero=st.rem===0;
+    return `<button class="chip${on?' on':''}${zero?' zero':''}" data-b="${esc(b)}" title="${on?'Toque para desmarcar e voltar a todos os bairros':'Filtrar '+esc(b)+' ('+st.rem+' restantes de '+st.tot+')'}">${on?'✓ ':(zero?'✓ ':'')}${esc(b)} (${st.rem})${on?' ✕':''}</button>`;
   }).join('');
-  if(selBairro){
-    const sCounts={};
+  if(selBairro&&bStats[selBairro]){
+    const sStats={};
     items.forEach(i=>{
       if((i.bairro||'Sem bairro')!==selBairro)return;
-      const st=STREET_FIX[i.street.toLowerCase()]||i.street;
-      sCounts[st]=(sCounts[st]||0)+1;
+      const st=cleanStreetName(i.street);
+      if(!sStats[st])sStats[st]={rem:0,tot:0};
+      sStats[st].tot++;
+      if(!done.has(i.id))sStats[st].rem++;
     });
-    const streets=Object.keys(sCounts);
+    const streets=Object.keys(sStats);
     if(streets.length>1){
       $('sChips').hidden=false;
-      $('sChips').innerHTML=`<button class="chip${!selStreet?' on':''}" data-s="">Todas as ruas (${bCounts[selBairro]})</button>`+streets.map(st=>{
-        const on=selStreet===st;
-        return `<button class="chip${on?' on':''}" data-s="${esc(st)}">${on?'✓ ':''}${esc(st)} (${sCounts[st]})${on?' ✕':''}</button>`;
+      $('sChips').innerHTML=`<button class="chip${!selStreet?' on':''}" data-s="">Todas as ruas (${bStats[selBairro].rem})</button>`+streets.map(st=>{
+        const on=selStreet===st, inf=sStats[st], zero=inf.rem===0;
+        return `<button class="chip${on?' on':''}${zero?' zero':''}" data-s="${esc(st)}">${on?'✓ ':(zero?'✓ ':'')}${esc(st)} (${inf.rem})${on?' ✕':''}</button>`;
       }).join('');
     }else{
       $('sChips').hidden=true;$('sChips').innerHTML='';
@@ -575,6 +616,7 @@ function renderChips(){
     $('sChips').hidden=true;$('sChips').innerHTML='';
   }
 }
+
 $('bChips').addEventListener('click',e=>{
   const btn=e.target.closest('[data-b]');if(!btn)return;
   const b=btn.dataset.b;
@@ -588,37 +630,85 @@ $('sChips').addEventListener('click',e=>{
   render();
 });
 
+function cardHtml(i){
+  const d=done.has(i.id),hv=i.hasKg&&i.kg>10;
+  const tags=[];
+  tags.push(`<span class="t pkg" data-e="${esc(i.id)}" title="Toque para editar nº, peso ou tipo do pacote">📦 Nº ${esc(i.pkgNum||'—')}</span>`);
+  if(i.tipo){
+    tags.push(`<span class="t tp ${brandClass(i.tipo)}" data-e="${esc(i.id)}" title="Alterar tipo do pacote">🏷 ${esc(i.tipo)}</span>`);
+  }else{
+    tags.push(`<span class="t add-t" data-e="${esc(i.id)}" title="Definir tipo do pacote (Amazon, Electrolux…)">+ Tipo</span>`);
+  }
+  if(i.hasKg){
+    tags.push(`<span class="t ${hv?'hv':'wt'}" data-e="${esc(i.id)}" title="Alterar peso do pacote">${hv?'⚠ ':'⚖ '}${fmt(i.kg)} kg</span>`);
+  }else{
+    tags.push(`<span class="t add-t" data-e="${esc(i.id)}" title="Definir peso deste pacote">⚖ + Peso</span>`);
+  }
+  if(!i.hasNum)tags.push(`<span class="t hv">⚠ Sem nº predial</span>`);
+  if(i.mapBairro)tags.push(`<span class="t sx">Nº na ${esc(i.mapBairro)}</span>`);
+  return `<div class="card${hv?' heavy':''}${d?' done':''}" data-id="${esc(i.id)}" title="Toque para abrir rota no ${navPref==='waze'?'Waze':'Google Maps'}">
+<div class="badge"><small>Parada</small>${ord(i.stop)}</div>
+<div class="mid"><div class="nm">${esc(i.name)}</div>
+<div class="ad">${esc(cleanStreetName(i.street))}, ${esc(i.numTxt)}${i.bairro?' - '+esc(i.bairro):''}</div>
+<div class="tags">${tags.join('')}</div></div>
+<div class="rt">
+  <div class="mini">
+    <button class="btn-wz" data-w="${esc(i.id)}" title="Navegar com Waze">Waze</button>
+    <button data-m="${esc(i.id)}" title="Navegar com Google Maps">Maps</button>
+  </div>
+  <div class="mini">
+    <button data-e="${esc(i.id)}" title="Editar peso, tipo e nº do pacote">✏️</button>
+    <button class="chk" data-c="${esc(i.id)}" aria-label="Concluir pacote">${d?'✓':'☐'}</button>
+  </div>
+</div></div>`;
+}
+
 function render(){
-  calc();
+  updateTypeDropdown();
   renderChips();
-  const q=$('q').value.trim().toLowerCase(), w=$('w').value;
+  const q=$('q').value.trim().toLowerCase(), w=$('w').value, tf=$('tFil').value;
   let v=items.filter(i=>{
     if(selBairro&&(i.bairro||'Sem bairro')!==selBairro)return false;
-    if(selStreet&&(STREET_FIX[i.street.toLowerCase()]||i.street)!==selStreet)return false;
-    if(w==='l'&&!(i.kg<=5))return false;
-    if(w==='m'&&!(i.kg>5&&i.kg<=10))return false;
-    if(w==='h'&&!(i.kg>10))return false;
+    if(selStreet&&cleanStreetName(i.street)!==selStreet)return false;
+    if(w==='l'&&!(i.hasKg&&i.kg<=5))return false;
+    if(w==='m'&&!(i.hasKg&&i.kg>5&&i.kg<=10))return false;
+    if(w==='h'&&!(i.hasKg&&i.kg>10))return false;
+    if(w==='u'&&i.hasKg)return false;
+    if(tf!=='all'){
+      if(tf==='__none__'&&i.tipo)return false;
+      if(tf!=='__none__'&&i.tipo!==tf)return false;
+    }
     if(!q)return true;
-    if(/^\d+$/.test(q))return String(i.stop)===q||String(i.folha)===q||String(i.num).includes(q);
-    return (i.name+' '+i.street+' '+i.bairro+' '+i.awb+' '+(i.folha?'folha '+i.folha+' f'+i.folha:'')).toLowerCase().includes(q);
+    if(/^\d+$/.test(q))return String(i.pkgNum)===q||String(i.stop)===q||String(i.num).includes(q);
+    return (i.name+' '+cleanStreetName(i.street)+' '+i.bairro+' '+i.tipo+' '+i.awb+' '+(i.pkgNum?'pacote '+i.pkgNum+' nº '+i.pkgNum+' n '+i.pkgNum:'')).toLowerCase().includes(q);
   });
-  const nd=items.filter(i=>done.has(i.id)).length;
+
   const tot=items.length;
+  const nd=items.filter(i=>done.has(i.id)).length;
+  const rem=tot-nd;
+  const remStops=new Set(items.filter(i=>!done.has(i.id)).map(i=>i.stop)).size;
   const pct=!tot?0:(nd===tot?100:(nd>0?Math.min(99,Math.max(1,Math.round(nd/tot*100))):0));
   const circ=119.38;
   $('ringArc').style.strokeDashoffset=(circ-(circ*pct/100)).toFixed(2);
   $('ringPct').textContent=pct+'%';
   $('ringBox').classList.toggle('done-all',pct===100);
-  const rtBadge=routeState==='real'?'<span class="badge-rt real">Rota real</span>':routeState==='loading'?'<span class="badge-rt off">Calculando rota real…</span>':routeState==='offline'?'<span class="badge-rt off">Estimativa offline</span>':'';
-  const accWarn=origin.source==='gps'&&origin.acc>150?'<br>⚠ GPS aproximado (±'+(origin.acc>=1000?(origin.acc/1000).toFixed(1).replace('.',',')+' km':origin.acc+' m')+'). Digite seu endereço acima para precisão exata.':'';
-  const filtInfo=selBairro?' · Filtro: <b>'+esc(selBairro)+(selStreet?' / '+esc(selStreet):'')+'</b> ('+v.length+')':'';
-  const extra=routeNote?'<br>'+esc(routeNote):'';
-  $('info').innerHTML='Partida: '+esc(origin.label)+' · '+nd+'/'+tot+' concluídas · '+new Set(items.map(i=>i.stop)).size+' paradas'+filtInfo+rtBadge+accWarn+extra;
-  if(!v.length){$('list').innerHTML='<div id="empty">Nenhuma entrega encontrada.</div>';return}
+
+  const remHtml=rem===0&&tot>0
+    ?`<div class="rem-main"><span class="rem-pill ok">🎉 Rota 100% concluída!</span></div><div>Todos os ${tot} pacotes entregues</div>`
+    :`<div class="rem-main"><span class="rem-pill">Faltam ${rem} ${rem===1?'pacote':'pacotes'}</span><span>${remStops} ${remStops===1?'parada restante':'paradas restantes'}</span></div><div>${nd} de ${tot} entregues</div>`;
+
+  let filtExtra='';
+  if(selBairro){
+    const fRem=v.filter(i=>!done.has(i.id)).length;
+    filtExtra=`<div>Filtro <b>${esc(selBairro)}${selStreet?' · '+esc(selStreet):''}</b>: faltam <b>${fRem}</b> de ${v.length}</div>`;
+  }
+  $('info').innerHTML=remHtml+filtExtra;
+
+  if(!v.length){$('list').innerHTML='<div id="empty">Nenhum pacote encontrado para este filtro.</div>';return}
   if(selBairro){
     const groups=new Map();
     v.forEach(i=>{
-      const st=STREET_FIX[i.street.toLowerCase()]||i.street;
+      const st=cleanStreetName(i.street);
       if(!groups.has(st))groups.set(st,[]);
       groups.get(st).push(i);
     });
@@ -628,80 +718,153 @@ function render(){
         if(da!==db)return da?1:-1;
         return a.num-b.num||a.row-b.row;
       });
-      const minTime=Math.min(...arr.map(x=>x.min));
       const minStop=Math.min(...arr.map(x=>x.stop));
-      return{st,arr,minTime,minStop};
+      const minNum=Math.min(...arr.map(x=>x.num));
+      const gRem=arr.filter(x=>!done.has(x.id)).length;
+      return{st,arr,minStop,minNum,gRem};
     });
-    gArr.sort((a,b)=>mode==='time'?(a.minTime-b.minTime||a.minStop-b.minStop):(a.minStop-b.minStop));
+    gArr.sort((a,b)=>mode==='num'?(a.minNum-b.minNum||a.minStop-b.minStop):(a.minStop-b.minStop));
     $('list').innerHTML=gArr.map(g=>{
       const nums=g.arr.filter(x=>x.hasNum).map(x=>x.num);
       const range=nums.length>1?`nº ${Math.min(...nums)} ao ${Math.max(...nums)}`:(nums.length===1?`nº ${nums[0]}`:'s/n');
-      return `<div class="grp-hd"><div>${ord(g.minStop)} · ${esc(g.st)}</div><span>${g.arr.length} ${g.arr.length===1?'entrega':'entregas'} · ${range}</span></div>`+g.arr.map(cardHtml).join('');
+      const remTxt=g.gRem===0?'✓ concluída':`faltam ${g.gRem} de ${g.arr.length}`;
+      return `<div class="grp-hd"><div>${ord(g.minStop)} · ${esc(g.st)}</div><span>${remTxt} · ${range}</span></div>`+g.arr.map(cardHtml).join('');
     }).join('');
   }else{
     v.sort((a,b)=>{
       const da=done.has(a.id),db=done.has(b.id);
       if(da!==db)return da?1:-1;
-      return mode==='time'?(a.min-b.min||a.ord-b.ord):a.ord-b.ord;
+      return mode==='num'?(a.num-b.num||a.ord-b.ord):a.ord-b.ord;
     });
     $('list').innerHTML=v.map(cardHtml).join('');
   }
 }
+
+function openEditModal(item){
+  editId=item.id;
+  $('eTitle').textContent=`Pacote Nº ${item.pkgNum||'—'} · ${item.name}`;
+  $('eSub').textContent=`${cleanStreetName(item.street)}, ${item.numTxt}${item.bairro?' - '+item.bairro:''}`;
+  $('ePkg').value=item.pkgNum||'';
+  $('eKg').value=item.hasKg?String(item.kg).replace('.',','):'';
+  $('eTipo').value=item.tipo||'';
+  syncEditChips();
+  $('editModal').classList.add('show');
+}
+function syncEditChips(){
+  const curTp=normalizeBrand($('eTipo').value).toLowerCase();
+  [...$('eTipoChips').querySelectorAll('[data-etp]')].forEach(b=>{
+    b.classList.toggle('on',b.dataset.etp.toLowerCase()===curTp);
+  });
+  const curKg=parseFloat(($('eKg').value||'').replace(',','.'))||0;
+  [...$('eKgChips').querySelectorAll('[data-ekg]')].forEach(b=>{
+    b.classList.toggle('on',parseFloat(b.dataset.ekg)===curKg&&(curKg>0||(!$('eKg').value.trim()&&b.dataset.ekg==='0')));
+  });
+}
+$('eTipoChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-etp]');if(!b)return;
+  $('eTipo').value=b.dataset.etp;syncEditChips();
+});
+$('eKgChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ekg]');if(!b)return;
+  const v=parseFloat(b.dataset.ekg);
+  $('eKg').value=v>0?String(v).replace('.',','):'';syncEditChips();
+});
+$('eTipo').oninput=syncEditChips;
+$('eKg').oninput=syncEditChips;
+function saveEdit(applyTypeAll=false){
+  const it=items.find(x=>x.id===editId);
+  if(!it){$('editModal').classList.remove('show');return}
+  const newPkg=$('ePkg').value.trim();
+  const kv=parseFloat(($('eKg').value||'').replace(',','.'));
+  const newKg=!isNaN(kv)&&kv>0?kv:0;
+  const newTipo=normalizeBrand($('eTipo').value);
+  it.pkgNum=newPkg;
+  it.kg=newKg;it.hasKg=newKg>0;
+  it.tipo=newTipo;
+  pkgMeta[it.mKey]={pkgNum:newPkg,kg:newKg,tipo:newTipo};
+  if(applyTypeAll){
+    items.forEach(x=>{
+      x.tipo=newTipo;
+      pkgMeta[x.mKey]={...(pkgMeta[x.mKey]||{}),tipo:newTipo};
+    });
+  }
+  sv('rota_pkg_meta',pkgMeta);
+  $('editModal').classList.remove('show');
+  render();
+}
+$('eSave').onclick=()=>saveEdit(false);
+$('eApplyAll').onclick=()=>saveEdit(true);
+$('eCancel').onclick=()=>$('editModal').classList.remove('show');
+$('editModal').onclick=e=>{if(e.target===$('editModal'))$('editModal').classList.remove('show')};
+
 $('list').addEventListener('click',e=>{
-  const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),p=e.target.closest('[data-p]'),wz=e.target.closest('[data-w]');
+  const c=e.target.closest('[data-c]'),wz=e.target.closest('[data-w]'),mp=e.target.closest('[data-m]'),ed=e.target.closest('[data-e]');
   if(c){e.stopPropagation();const id=c.dataset.c;done.has(id)?done.delete(id):done.add(id);sv('rota_done',[...done]);render();return}
-  if(p){e.stopPropagation();const i=items.find(x=>x.id===p.dataset.p);window.open(mapsPinUrl(i),'_blank','noopener');return}
-  if(wz){e.stopPropagation();const i=items.find(x=>x.id===wz.dataset.w);window.open(wazeUrl(i),'_blank','noopener');return}
-  if(o){e.stopPropagation();const id=o.dataset.o;if(origin.id===id){origin={...DEF_ORIGIN}}else{const i=items.find(x=>x.id===id);origin={lat:i.lat,lng:i.lng,label:ord(i.stop)+' · '+i.street+', '+i.numTxt,id:i.id,source:'stop',addr:mapsAddr(i),acc:0};$('origIn').value=''}sv('rota_origin',null);refreshRoutes();return}
+  if(wz){e.stopPropagation();const i=items.find(x=>x.id===wz.dataset.w);if(i)window.open(wazeUrl(i),'_blank','noopener');return}
+  if(mp){e.stopPropagation();const i=items.find(x=>x.id===mp.dataset.m);if(i)window.open(mapsUrl(i),'_blank','noopener');return}
+  if(ed){e.stopPropagation();const i=items.find(x=>x.id===ed.dataset.e);if(i)openEditModal(i);return}
   const card=e.target.closest('.card');if(!card)return;
   const i=items.find(x=>x.id===card.dataset.id);
-  window.open(mapsUrl(i),'_blank','noopener');
+  if(i)openPrimaryNav(i);
 });
-async function setManualOrigin(){
-  const val=$('origIn').value.trim();
-  if(!val){origin={...DEF_ORIGIN};sv('rota_origin',null);routeNote='';refreshRoutes();return}
-  routeNote='Buscando endereço de partida…';render();
-  const geo=await geocode(val);
-  if(geo){
-    const pretty=formatManualAddr(val,geo);
-    $('origIn').value=pretty;
-    origin={lat:geo.lat,lng:geo.lng,label:pretty,id:null,source:'manual',addr:pretty,acc:0};
-    sv('rota_origin',origin);
-    routeNote='';
-    refreshRoutes();
-  }else{
-    origin={lat:DEF_ORIGIN.lat,lng:DEF_ORIGIN.lng,label:val,id:null,source:'manual',addr:val,acc:0};
-    sv('rota_origin',origin);
-    routeState='offline';
-    routeNote='Endereço não localizado no mapa offline/online — o Google Maps ainda usará "'+val+'" como partida.';
-    render();
-  }
-}
-$('origSet').onclick=setManualOrigin;
-$('origIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setManualOrigin()}});
-function setMode(m){mode=m;$('sList').classList.toggle('on',m==='list');$('sTime').classList.toggle('on',m==='time');render()}
-$('sList').onclick=()=>setMode('list');$('sTime').onclick=()=>setMode('time');
-$('q').oninput=render;$('w').onchange=render;
-$('gps').onclick=()=>{
-  if(!navigator.geolocation){routeNote='Geolocalização indisponível neste navegador.';render();return}
-  routeNote='Obtendo localização…';render();
-  navigator.geolocation.getCurrentPosition(p=>{
-    const acc=Math.round(p.coords.accuracy||0);
-    origin={lat:p.coords.latitude,lng:p.coords.longitude,label:'Minha localização (GPS)',id:null,source:'gps',addr:null,acc};
-    $('origIn').value='';sv('rota_origin',null);routeNote='';refreshRoutes();
-  },
-  err=>{routeNote='Não foi possível obter o GPS ('+err.message+'). Digite seu endereço acima ou use "Partir daqui".';render()},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
-};
+
+function setMode(m){mode=m;$('sList').classList.toggle('on',m==='list');$('sNum').classList.toggle('on',m==='num');render()}
+$('sList').onclick=()=>setMode('list');$('sNum').onclick=()=>setMode('num');
+$('q').oninput=render;$('w').onchange=render;$('tFil').onchange=render;
+
 const M=$('modal'),mm=t=>$('mMsg').textContent=t;
 $('mCity').value=city;
-$('mCity').oninput=()=>{city=$('mCity').value.trim();sv('rota_city',city);if(origin.source==='stop'){const cur=items.find(x=>x.id===origin.id);if(cur)origin.addr=mapsAddr(cur)}};
+$('mCity').oninput=()=>{city=$('mCity').value.trim();sv('rota_city',city)};
+$('mTypeChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mt]');if(!b)return;
+  $('mDefType').value=b.dataset.mt;
+  [...$('mTypeChips').querySelectorAll('[data-mt]')].forEach(x=>x.classList.toggle('on',x===b));
+});
 $('add').onclick=()=>{mm('');$('mCity').value=city;M.classList.add('show')};
 $('mClose').onclick=()=>M.classList.remove('show');
 M.onclick=e=>{if(e.target===M)M.classList.remove('show')};
-function apply(r,msg){raw=r;sv('rota_raw',r);build();refreshRoutes();mm(msg)}
-$('mAdd').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Nenhuma linha válida encontrada.');return}apply(raw+'\n'+t,n+' entregas adicionadas.');$('ta').value='';$('ocrBox').hidden=true};
-$('mRep').onclick=()=>{const t=$('ta').value;const n=parse(t).length;if(!n){mm('Cole ou fotografe ao menos uma linha válida.');return}done=new Set();sv('rota_done',[]);apply(t,'Lista substituída: '+n+' entregas.');$('ta').value='';$('ocrBox').hidden=true};
-$('mReset').onclick=()=>{done=new Set();sv('rota_done',[]);city=DEF_CITY;sv('rota_city',city);$('mCity').value=city;origin={...DEF_ORIGIN};sv('rota_origin',null);$('origIn').value='';routeNote='';$('ocrBox').hidden=true;apply(DEF,'Romaneio padrão restaurado.')};
+
+function stampBatchMeta(text,defTp){
+  if(!defTp)return text;
+  const tp=normalizeBrand(defTp);
+  return text.split(/\r?\n/).map(line=>{
+    const l=line.trim();
+    if(!l||/^parada\b/i.test(l))return line;
+    if(l.includes('\t')){
+      const cols=l.split('\t').map(s=>s.trim());
+      if(cols.length===4)return l+'\t\t'+tp;
+      if(cols.length===5)return l+'\t'+tp;
+      return line;
+    }
+    if(l.includes('|')){
+      const cols=l.split('|').map(s=>s.trim());
+      if(cols.length===2)return l+' |  | '+tp;
+      if(cols.length===3)return l+' | '+tp;
+    }
+    return line;
+  }).join('\n');
+}
+function apply(r,msg){raw=r;sv('rota_raw',r);build();render();mm(msg)}
+$('mAdd').onclick=()=>{
+  const dt=$('mDefType').value.trim();
+  const t=stampBatchMeta($('ta').value,dt);
+  const n=parse(t,dt).length;
+  if(!n){mm('Nenhuma linha válida encontrada.');return}
+  apply(raw+'\n'+t,n+' pacotes adicionados.');$('ta').value='';$('ocrBox').hidden=true;
+};
+$('mRep').onclick=()=>{
+  const dt=$('mDefType').value.trim();
+  const t=stampBatchMeta($('ta').value,dt);
+  const n=parse(t,dt).length;
+  if(!n){mm('Cole ou fotografe ao menos uma linha válida.');return}
+  done=new Set();sv('rota_done',[]);pkgMeta={};sv('rota_pkg_meta',{});
+  apply(t,'Lista substituída: '+n+' pacotes.');$('ta').value='';$('ocrBox').hidden=true;
+};
+$('mReset').onclick=()=>{
+  done=new Set();sv('rota_done',[]);pkgMeta={};sv('rota_pkg_meta',{});
+  city=DEF_CITY;sv('rota_city',city);$('mCity').value=city;$('ocrBox').hidden=true;
+  apply(DEF,'Romaneio padrão restaurado.');
+};
 
 const KNOWN_BAIRROS=['Vila Nova Conceição','Vila Brasílio Machado','Vila Santa Catarina','Chácara Santo Antônio','Alto de Pinheiros','Alto da Boa Vista','Planalto Paulista','Cerqueira César','Vila Clementino','Jardim Paulista','Parque Bristol','Granja Julieta','Cidade Jardim','Campo Grande','Cidade Dutra','Capão Redondo','Jardim Europa','Vila Mariana','Vila Olímpia','Vila Arriete','Vila Andrade','Vila Mascote','Indianópolis','Mirandópolis','Higienópolis','Santo Amaro','Campo Limpo','Rio Pequeno','Real Parque','Itaim Bibi','Jardim Juá','Jardim Jua','Bela Vista','Campo Belo','Consolação','Interlagos','Vila Sônia','Pinheiros','Jabaquara','Liberdade','Ipiranga','Aclimação','Brooklin','Perdizes','Morumbi','Paraíso','Socorro','Santana','Tatuapé','Butantã','Cambuci','Jaguaré','Panamby','Grajaú','Centro','Saúde','Moema','Mooca','Lapa'];
 function stripAcc(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -728,10 +891,10 @@ function ocrToRomaneioLines(text){
   const stRe=/^(?:(\d{1,3})\s+)?(?:(\d{1,4})\s+)?((?:Rua|R\.|Avenida|Av\.|Alameda|Al\.|Pra[çc]a|P[çc]\.|Travessa|Tv\.|Estrada|Est\.|Rodovia|Rod\.|Largo|Viela)\s+.+)$/i;
   for(let k=0;k<rawL.length;k++){
     const line=rawL[k];
-    if(/^(?:parada\b|n[º°o]?\s*folha|romaneio\b|p[áa]gina\b|total\b)/i.test(line))continue;
+    if(/^(?:parada\b|n[º°o]?\s*(?:folha|pacote)|romaneio\b|p[áa]gina\b|total\b)/i.test(line))continue;
     const m=line.match(stRe);
     if(!m)continue;
-    const stop=m[1]||'', folha=m[2]||'';
+    const stop=m[1]||'', pkg=m[2]||'';
     let rest=m[3].replace(/^R\.\s*/i,'Rua ').replace(/^Av\.\s*/i,'Avenida ').replace(/^Al\.\s*/i,'Alameda ').replace(/^P[çc]\.\s*/i,'Praça ').replace(/^Tv\.\s*/i,'Travessa ');
     let addrLeft='', bairro='', name='';
     const [spLeft,spRight]=splitAddrBairro(rest);
@@ -747,7 +910,7 @@ function ocrToRomaneioLines(text){
       name=rawL[++k].trim();
     }
     const addrFull=addrLeft+(bairro?' / '+bairro:'');
-    if(stop&&folha)out.push(`${stop}\t${folha}\t${addrFull}\t${name||'Destinatário'}`);
+    if(stop&&pkg)out.push(`${stop}\t${pkg}\t${addrFull}\t${name||'Destinatário'}`);
     else if(stop)out.push(`${stop}\t1\t${addrFull}\t${name||'Destinatário'}`);
     else out.push(`${name||'Destinatário'} | ${addrLeft}${bairro?' - '+bairro:''}`);
   }
@@ -841,8 +1004,8 @@ async function handleOcrFiles(fileList){
       $('ta').value=($('ta').value.trim()?$('ta').value.trim()+'\n':'')+allLines.join('\n');
     }
     if(totalFound>0){
-      $('ocrTxt').textContent=`✓ ${totalFound} ${totalFound===1?'entrega identificada':'entregas identificadas'} na foto!`;
-      mm(`Confira as linhas lidas abaixo e toque em "Substituir lista" ou "Adicionar à lista".`);
+      $('ocrTxt').textContent=`✓ ${totalFound} ${totalFound===1?'pacote identificado':'pacotes identificados'} na foto!`;
+      mm(`Confira as linhas lidas abaixo, escolha o tipo do lote se quiser e toque em "Substituir lista" ou "Adicionar à lista".`);
     }else{
       $('ocrTxt').textContent='Texto bruto extraído — ajuste se necessário.';
       mm('Não identificamos colunas padrão automaticamente. Tire uma foto mais próxima e nítida da folha ou ajuste o texto abaixo.');
@@ -856,8 +1019,8 @@ $('btnCam').onclick=()=>$('camIn').click();
 $('btnGal').onclick=()=>$('galIn').click();
 $('camIn').onchange=e=>{handleOcrFiles(e.target.files);e.target.value=''};
 $('galIn').onchange=e=>{handleOcrFiles(e.target.files);e.target.value=''};
-if(origin.source==='manual'&&origin.addr)$('origIn').value=origin.addr;
-build();refreshRoutes();
+
+build();render();
 let dip=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
 $('inst').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('inst').hidden=true};

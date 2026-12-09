@@ -1,7 +1,7 @@
 {
-  "name": "Rota de Entregas Last-Mile",
-  "short_name": "Rota",
-  "description": "Gestão e roteirização de entregas last-mile, offline.",
+  "name": "Rota Last-Mile",
+  "short_name": "Rota Last-Mile",
+  "description": "Gestão e roteirização de pacotes e entregas last-mile, offline.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

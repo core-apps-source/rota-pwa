@@ -1,4 +1,4 @@
-Rota de Entregas Last-Mile (PWA)
+Rota Last-Mile (PWA)
 
 Arquivos: index.html, manifest.webmanifest, sw.js, icons/
 
