@@ -29,6 +29,8 @@ button,select,input{font:inherit;color:var(--tx)}
 .btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
 .btn.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
 .btn.pri{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+.btn.del{background:var(--hvb);color:var(--hv);border-color:var(--hv);font-weight:600}
+:root[data-theme="dark"] .btn.del{background:#3b1219;color:#fca5a5;border-color:#ef444488}
 input,select,textarea{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;min-width:0;color:var(--tx);font-size:14px}
 input[type=search]{flex:1}
 .prog-wrap{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
@@ -120,10 +122,11 @@ textarea{width:100%;height:160px;font:12px/1.4 ui-monospace,monospace;resize:ver
     </div>
     <div id="info"></div>
   </div>
-  <div class="row">
+  <div class="row" style="flex-wrap:wrap">
     <button class="btn on" id="sList">Ordem da rota</button>
     <button class="btn" id="sNum">Nº residencial ↑</button>
-    <button class="btn pri" id="add" style="margin-left:auto">+ Romaneio</button>
+    <button class="btn del" id="delBtn" style="margin-left:auto" title="Excluir todo o romaneio atual">🗑 Excluir</button>
+    <button class="btn pri" id="add">+ Novo Romaneio</button>
   </div>
   <div class="row" style="flex-wrap:wrap">
     <input type="search" id="q" placeholder="Buscar nº pacote, parada, rua, nome ou tipo" style="min-width:170px">
@@ -144,8 +147,8 @@ textarea{width:100%;height:160px;font:12px/1.4 ui-monospace,monospace;resize:ver
 <main id="list"></main>
 
 <div class="modal-bg" id="modal"><div class="sheet">
-  <b>Cadastrar / Adicionar Romaneio</b>
-  <p>Tire foto da folha impressa ou cole a lista abaixo. Colunas aceitas: <b>Parada | Nº do Pacote | Endereço / Bairro | Destinatário | Peso (kg) | Tipo</b>.</p>
+  <b>Novo Romaneio</b>
+  <p>Tire foto da folha impressa ou cole a lista abaixo. <b>Ao salvar, o romaneio antigo será excluído automaticamente</b> e ficará apenas o novo (se houver mais de uma página, fotografe todas antes de salvar).</p>
   <div class="row" style="margin-top:2px;flex-wrap:wrap">
     <button type="button" class="btn pri" id="btnCam">📷 Tirar foto do romaneio</button>
     <button type="button" class="btn" id="btnGal">🖼 Galeria / Fotos</button>
@@ -176,9 +179,21 @@ textarea{width:100%;height:160px;font:12px/1.4 ui-monospace,monospace;resize:ver
     <button type="button" class="chip" data-mt="Magalu">Magalu</button>
   </div>
   <textarea id="ta" placeholder="1	76	Rua Teodoro Sampaio, 1424 / Pinheiros	ENRICO TOS	2,5 kg	Amazon"></textarea>
-  <div class="row"><button class="btn pri" id="mAdd">Adicionar à lista</button><button class="btn" id="mRep">Substituir lista</button></div>
-  <div class="row"><button class="btn" id="mReset">Restaurar romaneio padrão</button><button class="btn" id="mClose" style="margin-left:auto">Fechar</button></div>
+  <div class="row" style="flex-wrap:wrap">
+    <button type="button" class="btn pri" id="mSaveNew" style="flex:1">✓ Salvar novo romaneio</button>
+    <button type="button" class="btn del" id="mDelCur">🗑 Excluir romaneio</button>
+    <button type="button" class="btn" id="mClose">Fechar</button>
+  </div>
   <p id="mMsg"></p>
+</div></div>
+
+<div class="modal-bg" id="delModal"><div class="sheet">
+  <b>Excluir romaneio atual?</b>
+  <p id="delMsg">Todos os pacotes do romaneio atual serão removidos e a lista ficará limpa para uma nova rota.</p>
+  <div class="row">
+    <button type="button" class="btn del" id="delConfirm" style="flex:1">🗑 Sim, excluir romaneio</button>
+    <button type="button" class="btn" id="delCancel">Cancelar</button>
+  </div>
 </div></div>
 
 <div class="modal-bg" id="editModal"><div class="sheet">
@@ -317,7 +332,8 @@ const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(
 const ROM_VER=2;
 const DEF_CITY='São Paulo - SP';
 if(ld('rota_ver',0)!==ROM_VER){sv('rota_raw',null);sv('rota_done',[]);sv('rota_ver',ROM_VER)}
-let raw=ld('rota_raw',null)||DEF, done=new Set(ld('rota_done',[])), city=ld('rota_city',DEF_CITY), mode='list';
+const savedRaw=ld('rota_raw',null);
+let raw=savedRaw!==null?savedRaw:DEF, done=new Set(ld('rota_done',[])), city=ld('rota_city',DEF_CITY), mode='list';
 let pkgMeta=ld('rota_pkg_meta',{});
 let navPref=ld('rota_nav','waze');
 let items=[], selBairro='', selStreet='', editId=null;
@@ -692,18 +708,27 @@ function render(){
   $('ringArc').style.strokeDashoffset=(circ-(circ*pct/100)).toFixed(2);
   $('ringPct').textContent=pct+'%';
   $('ringBox').classList.toggle('done-all',pct===100);
+  $('delBtn').hidden=tot===0;
+  $('mDelCur').hidden=tot===0;
 
-  const remHtml=rem===0&&tot>0
-    ?`<div class="rem-main"><span class="rem-pill ok">🎉 Rota 100% concluída!</span></div><div>Todos os ${tot} pacotes entregues</div>`
-    :`<div class="rem-main"><span class="rem-pill">Faltam ${rem} ${rem===1?'pacote':'pacotes'}</span><span>${remStops} ${remStops===1?'parada restante':'paradas restantes'}</span></div><div>${nd} de ${tot} entregues</div>`;
+  const remHtml=tot===0
+    ?`<div class="rem-main"><span class="rem-pill">Nenhum romaneio ativo</span></div><div>Toque em "+ Novo Romaneio" para cadastrar sua rota</div>`
+    :(rem===0
+      ?`<div class="rem-main"><span class="rem-pill ok">🎉 Rota 100% concluída!</span></div><div>Todos os ${tot} pacotes entregues</div>`
+      :`<div class="rem-main"><span class="rem-pill">Faltam ${rem} ${rem===1?'pacote':'pacotes'}</span><span>${remStops} ${remStops===1?'parada restante':'paradas restantes'}</span></div><div>${nd} de ${tot} entregues</div>`);
 
   let filtExtra='';
-  if(selBairro){
+  if(selBairro&&tot>0){
     const fRem=v.filter(i=>!done.has(i.id)).length;
     filtExtra=`<div>Filtro <b>${esc(selBairro)}${selStreet?' · '+esc(selStreet):''}</b>: faltam <b>${fRem}</b> de ${v.length}</div>`;
   }
   $('info').innerHTML=remHtml+filtExtra;
 
+  if(!tot){
+    $('list').innerHTML='<div id="empty"><p style="margin:0 0 12px;font-size:14px">Nenhum romaneio cadastrado no momento.</p><button type="button" class="btn pri" id="emptyAddBtn">+ Novo Romaneio</button></div>';
+    const eb=$('emptyAddBtn');if(eb)eb.onclick=()=>$('add').click();
+    return;
+  }
   if(!v.length){$('list').innerHTML='<div id="empty">Nenhum pacote encontrado para este filtro.</div>';return}
   if(selBairro){
     const groups=new Map();
@@ -844,27 +869,41 @@ function stampBatchMeta(text,defTp){
     return line;
   }).join('\n');
 }
-function apply(r,msg){raw=r;sv('rota_raw',r);build();render();mm(msg)}
-$('mAdd').onclick=()=>{
-  const dt=$('mDefType').value.trim();
-  const t=stampBatchMeta($('ta').value,dt);
-  const n=parse(t,dt).length;
-  if(!n){mm('Nenhuma linha válida encontrada.');return}
-  apply(raw+'\n'+t,n+' pacotes adicionados.');$('ta').value='';$('ocrBox').hidden=true;
-};
-$('mRep').onclick=()=>{
+function resetFiltersAndState(){
+  done=new Set();sv('rota_done',[]);
+  pkgMeta={};sv('rota_pkg_meta',{});
+  selBairro='';selStreet='';
+  $('q').value='';$('w').value='all';$('tFil').value='all';
+}
+function apply(r,msg){raw=r;sv('rota_raw',r);build();render();if(msg)mm(msg)}
+$('mSaveNew').onclick=()=>{
   const dt=$('mDefType').value.trim();
   const t=stampBatchMeta($('ta').value,dt);
   const n=parse(t,dt).length;
   if(!n){mm('Cole ou fotografe ao menos uma linha válida.');return}
-  done=new Set();sv('rota_done',[]);pkgMeta={};sv('rota_pkg_meta',{});
-  apply(t,'Lista substituída: '+n+' pacotes.');$('ta').value='';$('ocrBox').hidden=true;
+  resetFiltersAndState();
+  apply(t,'');
+  $('ta').value='';$('ocrBox').hidden=true;
+  M.classList.remove('show');
 };
-$('mReset').onclick=()=>{
-  done=new Set();sv('rota_done',[]);pkgMeta={};sv('rota_pkg_meta',{});
-  city=DEF_CITY;sv('rota_city',city);$('mCity').value=city;$('ocrBox').hidden=true;
-  apply(DEF,'Romaneio padrão restaurado.');
-};
+const DM=$('delModal');
+function askDeleteRomaneio(){
+  if(!items.length)return;
+  $('delMsg').textContent=`Tem certeza que deseja excluir o romaneio atual (${items.length} ${items.length===1?'pacote':'pacotes'})? A lista ficará vazia.`;
+  DM.classList.add('show');
+}
+function executeDeleteRomaneio(){
+  resetFiltersAndState();
+  $('ta').value='';$('ocrBox').hidden=true;mm('');
+  apply('','');
+  DM.classList.remove('show');
+  M.classList.remove('show');
+}
+$('delBtn').onclick=askDeleteRomaneio;
+$('mDelCur').onclick=askDeleteRomaneio;
+$('delConfirm').onclick=executeDeleteRomaneio;
+$('delCancel').onclick=()=>DM.classList.remove('show');
+DM.onclick=e=>{if(e.target===DM)DM.classList.remove('show')};
 
 const KNOWN_BAIRROS=['Vila Nova Conceição','Vila Brasílio Machado','Vila Santa Catarina','Chácara Santo Antônio','Alto de Pinheiros','Alto da Boa Vista','Planalto Paulista','Cerqueira César','Vila Clementino','Jardim Paulista','Parque Bristol','Granja Julieta','Cidade Jardim','Campo Grande','Cidade Dutra','Capão Redondo','Jardim Europa','Vila Mariana','Vila Olímpia','Vila Arriete','Vila Andrade','Vila Mascote','Indianópolis','Mirandópolis','Higienópolis','Santo Amaro','Campo Limpo','Rio Pequeno','Real Parque','Itaim Bibi','Jardim Juá','Jardim Jua','Bela Vista','Campo Belo','Consolação','Interlagos','Vila Sônia','Pinheiros','Jabaquara','Liberdade','Ipiranga','Aclimação','Brooklin','Perdizes','Morumbi','Paraíso','Socorro','Santana','Tatuapé','Butantã','Cambuci','Jaguaré','Panamby','Grajaú','Centro','Saúde','Moema','Mooca','Lapa'];
 function stripAcc(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -1005,7 +1044,7 @@ async function handleOcrFiles(fileList){
     }
     if(totalFound>0){
       $('ocrTxt').textContent=`✓ ${totalFound} ${totalFound===1?'pacote identificado':'pacotes identificados'} na foto!`;
-      mm(`Confira as linhas lidas abaixo, escolha o tipo do lote se quiser e toque em "Substituir lista" ou "Adicionar à lista".`);
+      mm(`Confira as linhas lidas abaixo e toque em "✓ Salvar novo romaneio" (o antigo será excluído automaticamente).`);
     }else{
       $('ocrTxt').textContent='Texto bruto extraído — ajuste se necessário.';
       mm('Não identificamos colunas padrão automaticamente. Tire uma foto mais próxima e nítida da folha ou ajuste o texto abaixo.');
